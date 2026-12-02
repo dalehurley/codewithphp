@@ -8,7 +8,7 @@ Each lesson goes through **What you’ll build** (outcome and starting state), *
 
 | Chapter | Outcome | Build sequence | Acceptance evidence |
 | --- | --- | --- | --- |
-| 01 · Why Laravel Rust? | Choose a candidate for a pilot | Read the launch, interpret the benchmark, map a migration | Distinguish throughput from application latency and explain a rollback boundary |
+| 01 · Why Laravel Rust? | Write a decision record for one reversible pilot | Map familiar Laravel concepts, compare peak and steady benchmarks, scope the contact feed and fill in the six-field record | Another developer can repeat the comparison, test the contract and explain both the go and no-go decisions |
 | 02 · Quick start | Run Laravel Rust and reach a new route | Pin the toolchain, build assets, set up SQLite, add a typed API response | Server health, CRM status and HTTP feature test |
 | 03 · Rust types and Cargo | Model a deal stage | Add a module, use a struct and enum, match variants | Unit tests and exhaustive matching exercise |
 | 04 · Ownership and borrowing | Display contact data without consuming it | Move an owned value, borrow a string, mutate through an exclusive reference | Unit tests and compiler diagnostic exercise |
