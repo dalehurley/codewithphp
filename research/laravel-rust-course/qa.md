@@ -9,7 +9,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | Chapter | What you’ll build | From Laravel PHP | Build it | Verify it | Try it | Checkpoint |
 | --- | --- | --- | --- | --- | --- | --- |
 | 01 | One contact-feed request gives the learner a starting point for Rust | Launch date and continued investment in PHP verified against Laravel. Ownership matches the Rust Book | The ordered fixture response and benchmark distinguish the HTTP contract, peak throughput, steady-load latency and build phase | The tagged contact-feed test confirms the fixture order, guest response and workspace isolation | Two questions precede the answers, which are collapsed by default on the website | Chapter 02 resumes with a typed status route and the Chapter 1 GitHub tag is linked |
-| 02 | First route is reachable before Rust 101 | Cargo and application CLI have distinct jobs | Clone, SQLite key, migrations, assets and route are in learner order | Status route test and local release health check | Wrong Boolean type reproduced as E0308 | Status route and test in chapter-02 |
+| 02 | Starts the pinned app and adds a typed JSON route | Distinguishes Cargo, the app’s commands and npm assets | Fresh clone of chapter-01 built the assets, generated an app key, ran three SQLite migrations and served the starter | Starter health and version returned 200. The new route went from 404 to 200 with exact JSON. Both HTTP tests passed with the server stopped | Reproduced E0308 by giving a Boolean field a string, then restored the value and passed both tests again | Both lesson snippets reproduce the files in chapter-02 byte for byte. The lesson links to Chapter 3 |
 | 03 | Pipeline enum reused in chapter 10 | Struct, enum and module explanations match Rust language behaviour | Public re-export, four stages and exhaustive mapping checked | Stage-name and terminal-state test | New unhandled enum case reproduced as E0004 | Enum introduced in chapter-03 |
 | 04 | Contact-name wrapper reused in chapter 08 | Owned, shared and exclusive access each have an example | Constructor, slice borrowing, trim and consuming method match source | Unit test reads, mutates and moves the value | Simultaneous immutable and mutable use reproduced as E0502 | Wrapper introduced in chapter-04 |
 | 05 | Known and unknown stage requests have different outcomes | Optional, fallible and asynchronous behaviour distinguished | Version-matched Params extractor and FromStr | Unit test covers missing, valid and invalid values, HTTP test covers 200 and 404 | Import answer distinguishes blank from malformed | Parser and endpoint in chapter-05 |
@@ -28,7 +28,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | Chapter | Opening check |
 | --- | --- |
 | 01 | Opens on the North workspace’s contact feed, then explains how the learner’s Laravel experience applies to it. |
-| 02 | Moves from the first chapter’s request example to a local route and a known working setup. |
+| 02 | Follows Chapter 1’s request with the learner’s own endpoint and explains why the starter is checked before editing. |
 | 03 | Connects the status response to the need for a fixed set of deal states. |
 | 04 | Contrasts a copyable deal stage with the text used by the contact feature. |
 | 05 | Motivates optional data and parse errors with the deal-stage route. |
@@ -41,6 +41,20 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 12 | Connects the Contacts page to a predictable JSON response and Chapter 1. |
 | 13 | Connects a paginated feed to the reason for a background file export. |
 | 14 | Starts with the completed app and sets up the local cutover rehearsal. |
+
+## Chapter 2 follow-along check
+
+On macOS arm64 with Rust 1.99.0, Node 24.18.0 and npm 12.0.1, I ran the revised instructions in a fresh clone of `chapter-01` at `9e6c70250fecd521b77372798fb0a8e93710052c`. The frontend build and SQLite migrations ran successfully.
+
+| Request | Fresh starter | After the lesson edits |
+| --- | --- | --- |
+| `GET /up` | 200 | 200 |
+| `GET /api/version` | 200, `{"laravel":"0.1.3"}` | 200, identical JSON |
+| `GET /api/crm-status` | 404 | 200, `{"application":"Harbour CRM","online":true}` |
+
+I copied the route file and appended the test directly from the written lesson. Git confirmed both files match `chapter-02` at `dc0f0bb518b6277ba2c5c3c717274dd30e592059`. The API suite passed both tests before and after reproducing `E0308`. The generated lesson has both full code blocks, a collapsed answer and working navigation to Chapter 3.
+
+The pinned frontend install reported high-severity npm advisories for the `vgpu` dependency chain. This check ran on the local starter.
 
 ## Executable and delivery evidence
 
