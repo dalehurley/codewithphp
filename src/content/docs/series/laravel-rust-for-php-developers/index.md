@@ -13,9 +13,9 @@ If you’ve built Laravel routes, handled requests and worked with Eloquent and 
 
 ## How to follow along
 
-Start with one request in Chapter 1. In Chapter 2 you’ll run the app on your machine and write its first status route. Learn each Rust concept when you have a reason to use it, then watch it return in a larger feature. The deal stage you model near the start, for example, becomes the set of columns on your sales board.
+Start with one request in Chapter 1. In Chapter 2 you’ll install the Laravel CLI, generate your own app and write its first status route. Keep building in that project. The deal stage you model near the start, for example, becomes the set of columns on the sales board you’ll write later.
 
-Work from the previous chapter’s Git tag and compare your result with the current tag. The course uses Rust 1.99.0, Laravel Rust v0.1.3 and SQLite. The tags lock in the versions used in the examples, so you can follow the same steps as the lesson.
+Write the files and changes in each lesson as you go. The GitHub tags show the finished code for reference, so you can compare your result or see how two chapters differ. The course uses Rust 1.99.0, Laravel Rust v0.1.3 and SQLite.
 
 ## Chapters
 
@@ -50,7 +50,7 @@ Serve a page of contacts as JSON, and let a worker assemble a downloadable file.
 
 ## Course materials
 
-- [Harbour CRM companion repository and setup](https://github.com/dalehurley/laravel-rust-crm)
+- [Harbour CRM reference code](https://github.com/dalehurley/laravel-rust-crm)
 - [GitHub chapter tags](https://github.com/dalehurley/laravel-rust-crm/tags)
 - [Pinned Laravel Rust documentation](https://github.com/laravel/framework-rust/tree/v0.1.3/docs)
 - [Build a CRM with Laravel 12](/series/build-crm-laravel-12/)

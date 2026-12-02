@@ -1,6 +1,6 @@
 ---
 title: "02 · Quick start"
-description: "Run the pinned Laravel Rust starter with SQLite and build a typed JSON status endpoint."
+description: "Install the Laravel CLI, create your own Laravel Rust app with SQLite and write a typed JSON status endpoint."
 series: "laravel-rust-for-php-developers"
 ---
 
@@ -8,66 +8,115 @@ series: "laravel-rust-for-php-developers"
 
 In Chapter 1, Harbour CRM’s contact feed gave us a request to follow. This time you’ll write the route that answers one. It’s a small endpoint that returns the app’s name and a Boolean. Once you can see the response and test it, you have a working app to build on.
 
-We’ll start by asking the starter which version it’s running. Then we’ll add the new route. That order makes it easier to tell whether a problem comes from setup or from the code you just wrote.
+We’ll install Laravel’s CLI, generate your own app and check its version route. Then you’ll write the new endpoint. That order makes it easier to tell whether a problem comes from setup or from the code you just wrote.
 
 ## What you’ll build
 
-Run Harbour CRM locally with SQLite, then add `GET /api/crm-status`. When you finish, the starter’s health and version routes will still work and the new endpoint will return `{"application":"Harbour CRM","online":true}`. You’ll add an HTTP test for that response.
+Create Harbour CRM with the Laravel CLI, run it locally with SQLite and add `GET /api/crm-status`. When you finish, the starter’s health and version routes will still work and the new endpoint will return `{"application":"Harbour CRM","online":true}`. You’ll add an HTTP test for that response.
 
 ## From Laravel PHP
 
-Think of the tools you reach for after cloning a PHP app. Composer resolves dependencies, Artisan runs app commands, and you start a server to make your first request. Here, Cargo reads `Cargo.toml` and the lockfile, builds the Rust app and runs it. The compiled app handles commands such as `migrate` and starts its HTTP server when you run it without a command. In `cargo run --locked -- migrate`, the standalone `--` hands `migrate` to the app. [Cargo run reference](https://doc.rust-lang.org/cargo/commands/cargo-run.html) · [Pinned Laravel Rust installation guide](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/installation.md)
+Think of the tools you reach for after cloning a PHP app. Composer resolves dependencies, Artisan runs app commands, and you start a server to make your first request. Here, Cargo reads `Cargo.toml` and the lockfile, builds the Rust app and runs it. The new Laravel CLI creates your project and forwards commands such as `laravel migrate` to the compiled app. `laravel dev` runs the local development processes. You’ll use Cargo directly when you check or test your Rust code. [Laravel Rust installation and development](https://laravel.com/rust/docs)
 
-You’ll also build the starter’s browser assets with npm, just as you might in a Laravel PHP app that uses Vite.
+The CLI also installs the starter’s frontend dependencies. Vite runs during development, as it does in a Laravel PHP app using Vite.
 
 ## Build it
 
-### 1. Start from the previous chapter’s tag
+### 1. Install the new Laravel CLI
 
-Have Git, [rustup](https://rustup.rs/) and Node 24.11 or later in the Node 24 series installed. Use a POSIX shell on macOS or Linux, or run the commands inside WSL on Windows. Install your system’s C build tools if you need a linker. On macOS these come with the Xcode Command Line Tools.
+Use a POSIX shell on macOS or Linux, or open a WSL shell on Windows. Have [Rust through rustup](https://rustup.rs/), Node 24.11 or later in the Node 24 series, and Git available before you generate the app. If Rust needs a system linker, install your distribution’s C build tools or the Xcode Command Line Tools on macOS.
+
+Install the CLI from Laravel and open a new terminal.
 
 ```sh
-git clone --branch chapter-01 https://github.com/dalehurley/laravel-rust-crm.git
+curl -fsSL https://laravel.com/install.sh | sh
+```
+
+```sh
+laravel --version
+```
+
+Look for output starting with `Laravel CLI`. If you see `Laravel Installer`, your shell found the older Herd or Composer command first. Run `export PATH="$HOME/.laravel/bin:$PATH"` in your terminal and check the version again. [Laravel CLI installation and PATH setup](https://laravel.com/rust/docs#installing-the-laravel-cli)
+
+### 2. Generate your own app
+
+Run this from the folder where you keep your projects.
+
+```sh
+laravel new laravel-rust-crm --rust
 cd laravel-rust-crm
-git switch -c build-chapter-02
-rustc --version
-node --version
 ```
 
-Git starts the clone at the published `chapter-01` tag. Your new branch gives you a place to edit it. The checked-in toolchain file selects Rust 1.99.0, so the first `rustc` command may download it. Check for `rustc 1.99.0` before going on.
+You now have a Laravel Rust app with React, Inertia and TypeScript. The CLI creates `.env`, generates your app key, installs the frontend dependencies and compiles the starter. Keep the generated key in `.env`. You’ll make all the course edits inside this project.
 
-### 2. Run the starter and check it
+### 3. Set up SQLite for the course
 
-From the repository root, copy the example configuration, build the browser assets and prepare the local SQLite database. Generate the app key once for this fresh clone. Keep that key when you return to the same checkout.
+The generated app defaults to PostgreSQL. We’ll use a local SQLite file so everyone can follow the same exercises with one database. In `Cargo.toml`, find the `laravel-rust` entry under `[dependencies]` and set the framework version and database feature.
+
+```toml
+laravel-rust = { version = "=0.1.3", features = ["database-sqlite"] }
+```
+
+Create `rust-toolchain.toml` next to `Cargo.toml` to select the Rust toolchain used in the course. Run `rustc --version` in the project and check for `rustc 1.99.0`. Rustup may download it the first time.
+
+```toml
+[toolchain]
+channel = "1.99.0"
+components = ["rustfmt", "clippy"]
+profile = "minimal"
+```
+
+Find and change these three settings in both `.env` and `.env.example`. Leave the other settings in place. Commit only the example configuration if you track your own app in Git.
+
+```dotenv
+APP_NAME="Harbour CRM"
+DB_CONNECTION=sqlite
+DATABASE_URL=sqlite://storage/app/database.sqlite?mode=rwc
+```
+
+In `src/config/database.rs`, remove `ConnectionConfig` from the imports and let the `database` function return the configuration from the environment. This removes the generated PostgreSQL connection.
+
+```rust
+use laravel::config::database::Database;
+use laravel::config::{self, Env};
+
+#[config::section]
+fn database(env: &Env) -> Database {
+    Database::from_env(env)
+}
+```
+
+Add these entries to `.gitignore` so your local database and any test environment file stay out of Git.
+
+```gitignore
+/storage/app/*.sqlite*
+.env.testing
+```
+
+Create the database directory, run the starter migrations and launch the development processes from your project root.
 
 ```sh
-test -f .env || cp .env.example .env
 mkdir -p storage/app
-npm ci
-npm run build
-cargo run --locked -- key:generate
-cargo run --locked -- migrate
-cargo run --locked
+laravel migrate
+laravel dev
 ```
 
-The first Rust build downloads and compiles dependencies. Once the server prints `http://127.0.0.1:8000`, leave it running in that terminal. You can open the address in your browser to see the starter page. In a second terminal, check the two existing routes.
+The migration command builds the app with the SQLite feature and refreshes its Cargo lockfile. The SQLite URL creates the database file on first connection. `laravel dev` starts the web server, queue worker and Vite. Leave it running and visit [the starter page](http://127.0.0.1:8000) once the server is ready. [Laravel Rust database setup and development commands](https://laravel.com/rust/docs#databases-and-migrations)
+
+In a second terminal, check the existing routes.
 
 ```sh
 curl -fsS -o /dev/null -w 'Health HTTP %{http_code}\n' http://127.0.0.1:8000/up
 curl -fsS -w '\n' http://127.0.0.1:8000/api/version
 ```
 
-Expect `Health HTTP 200` and `{"laravel":"0.1.3"}`. You now have a known working server and an existing JSON route. If either request fails, fix that before changing the code.
+Expect `Health HTTP 200` and `{"laravel":"0.1.3"}`. If a check fails, fix it while you still have the generated route to test.
 
-### 3. Give the app a status route
+### 4. Write your status route
 
-Stop the server with **Ctrl+C** in its terminal. Open `src/routes/api.rs` and replace the file with the version below. It keeps the existing version route and registers a second handler.
+Open `src/routes/api.rs`. You’ll see the version route you just called. Add `use serde::Serialize;` alongside the existing imports. Above the `routes` function, write the response type and handler.
 
 ```rust
-use laravel::prelude::*;
-use serde::Serialize;
-use serde_json::json;
-
 #[derive(Serialize)]
 struct CrmStatus {
     application: &'static str,
@@ -80,18 +129,15 @@ async fn status() -> Json<CrmStatus> {
         online: true,
     })
 }
-
-pub fn routes(route: &mut Router) {
-    route.get("/crm-status", status);
-    route.get("/version", async || Json(json!({ "laravel": laravel::VERSION })));
-}
 ```
 
-The app mounts this group under `/api`. That’s why you register `/crm-status` here and request `/api/crm-status` from the browser. `CrmStatus` describes the response data, `#[derive(Serialize)]` lets Serde serialise it, and `Json` turns it into an HTTP response. The `&'static str` field can hold a string literal such as `"Harbour CRM"`. You’ll work with owned text when you get to contact names. [Pinned routing guide](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/routing.md)
+Inside the existing `routes` function, add `route.get("/crm-status", status);` above the version route. The app mounts this group under `/api`, so the full URL ends in `/api/crm-status`.
+
+`CrmStatus` describes the response data. The derive tells Serde how to serialise it, and `Json` turns it into an HTTP response. The `&'static str` field can hold a literal such as `"Harbour CRM"`. You’ll work with owned text when you get to contact names. [Pinned routing guide](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/routing.md)
 
 ## Verify it
 
-Start the server again with `cargo run --locked`. In the second terminal, ask for the new route.
+Save the route and wait for `laravel dev` to recompile and restart the web server. In the second terminal, ask for your route.
 
 ```sh
 curl -fsS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8000/api/crm-status
@@ -102,9 +148,16 @@ curl -fsS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8000/api/crm-status
 HTTP 200
 ```
 
-The handler supplies the fixed `true` value. Look at how it appears in JSON. Both the Rust field and the HTTP response use a Boolean.
+The handler supplies the fixed `true` value. The response serialises this Boolean as JSON `true`.
 
-Add this test to the bottom of `tests/api.rs`, below the existing version test. The file already imports the test prelude.
+Stop the development processes with **Ctrl+C**. Open `src/testing.rs` and add these two entries inside the existing `.with_envs([...])` array. This gives the tests an in-memory SQLite database.
+
+```rust
+("DB_CONNECTION", "sqlite"),
+("DATABASE_URL", "sqlite::memory:"),
+```
+
+Now open `tests/api.rs`. Keep the generated version test and add your test below it. The file already imports the test prelude.
 
 ```rust
 #[laravel::test]
@@ -116,15 +169,16 @@ async fn the_crm_reports_its_status(app: Application) {
 }
 ```
 
-From the repository root, run `cargo test --locked --test api`. Expect two passing tests. One protects the starter’s version route. The other checks your new response. The tests make requests through the test application, so they can run with the server stopped.
+Run `cargo test --locked --test api` from your project root. Expect two passing tests. The test application makes its own requests, so you can leave the development server stopped.
 
 ### If you get stuck
 
 | What you see | What to check |
 | --- | --- |
-| `curl` cannot connect | Leave `cargo run --locked` running in the first terminal. Use the address printed by the app. |
-| The browser reports a missing Vite manifest | Run `npm ci` and `npm run build` from the same checkout as the server. |
-| The version route works but the status route gives 404 | Request `/api/crm-status`, confirm the route is registered, then stop and restart the server to load the edit. |
+| `laravel --version` starts with `Laravel Installer` | Check the PATH instructions in step 1 and verify that the new CLI comes first. |
+| The server tries to connect to PostgreSQL | Check the `database-sqlite` feature, the settings in your actual `.env` and the database config function. Run `laravel migrate` again. |
+| The version route works but the status route gives 404 | Request `/api/crm-status`, check the registration in `src/routes/api.rs` and wait for the server to restart. |
+| The browser reports a missing Vite manifest | Start the app with `laravel dev` from the project root and wait for Vite to be ready. |
 
 ## Try it
 
@@ -139,7 +193,7 @@ Rust reports `E0308` because the field expects `bool` and the value is a string 
 
 ## Checkpoint
 
-You have a working app, a route you wrote and two passing HTTP tests. Compare your two edited files with the Chapter 2 tag. In Chapter 3 you’ll keep this route and use the same toolchain to model the four possible stages of a deal.
+You have your own app, a route you wrote and two passing HTTP tests. Keep working in this directory. Use the GitHub checkpoint to compare your code if you get stuck. In Chapter 3 you’ll keep this route and use the same toolchain to model four stages of a deal.
 
 [Continue to Chapter 3 · Rust types and Cargo](/series/laravel-rust-for-php-developers/chapters/03-rust-types-and-cargo/)
 

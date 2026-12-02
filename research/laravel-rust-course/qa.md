@@ -9,7 +9,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | Chapter | What you’ll build | From Laravel PHP | Build it | Verify it | Try it | Checkpoint |
 | --- | --- | --- | --- | --- | --- | --- |
 | 01 | One contact-feed request gives the learner a starting point for Rust | Launch date and continued investment in PHP verified against Laravel. Ownership matches the Rust Book | The ordered fixture response and benchmark distinguish the HTTP contract, peak throughput, steady-load latency and build phase | The tagged contact-feed test confirms the fixture order, guest response and workspace isolation | Two questions precede the answers, which are collapsed by default on the website | Chapter 02 resumes with a typed status route and the Chapter 1 GitHub tag is linked |
-| 02 | Starts the pinned app and adds a typed JSON route | Distinguishes Cargo, the app’s commands and npm assets | Fresh clone of chapter-01 built the assets, generated an app key, ran three SQLite migrations and served the starter | Starter health and version returned 200. The new route went from 404 to 200 with exact JSON. Both HTTP tests passed with the server stopped | Reproduced E0308 by giving a Boolean field a string, then restored the value and passed both tests again | Both lesson snippets reproduce the files in chapter-02 byte for byte. The lesson links to Chapter 3 |
+| 02 | Installs the new Laravel CLI and generates a project for the reader to build | Distinguishes the new CLI, the compiled app’s commands, Cargo and Vite | Official installer delivered Laravel CLI 0.3.0. The generated app was configured for SQLite and three starter migrations ran | Starter health and version returned 200. Saving the learner’s route triggered a restart and returned the expected JSON. Both tests passed | The string value reproduced E0308. Restoring the Boolean made both tests pass again | Seven files written or edited in the generated project matched the Chapter 2 GitHub reference byte for byte |
 | 03 | Pipeline enum reused in chapter 10 | Struct, enum and module explanations match Rust language behaviour | Public re-export, four stages and exhaustive mapping checked | Stage-name and terminal-state test | New unhandled enum case reproduced as E0004 | Enum introduced in chapter-03 |
 | 04 | Contact-name wrapper reused in chapter 08 | Owned, shared and exclusive access each have an example | Constructor, slice borrowing, trim and consuming method match source | Unit test reads, mutates and moves the value | Simultaneous immutable and mutable use reproduced as E0502 | Wrapper introduced in chapter-04 |
 | 05 | Known and unknown stage requests have different outcomes | Optional, fallible and asynchronous behaviour distinguished | Version-matched Params extractor and FromStr | Unit test covers missing, valid and invalid values, HTTP test covers 200 and 404 | Import answer distinguishes blank from malformed | Parser and endpoint in chapter-05 |
@@ -28,7 +28,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | Chapter | Opening check |
 | --- | --- |
 | 01 | Opens on the North workspace’s contact feed, then explains how the learner’s Laravel experience applies to it. |
-| 02 | Follows Chapter 1’s request with the learner’s own endpoint and explains why the starter is checked before editing. |
+| 02 | Leads from Chapter 1’s request to a project the reader generates, checks and changes in their own directory. |
 | 03 | Connects the status response to the need for a fixed set of deal states. |
 | 04 | Contrasts a copyable deal stage with the text used by the contact feature. |
 | 05 | Motivates optional data and parse errors with the deal-stage route. |
@@ -44,17 +44,18 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 
 ## Chapter 2 follow-along check
 
-On macOS arm64 with Rust 1.99.0, Node 24.18.0 and npm 12.0.1, I ran the revised instructions in a fresh clone of `chapter-01` at `9e6c70250fecd521b77372798fb0a8e93710052c`. The frontend build and SQLite migrations ran successfully.
+I installed Laravel CLI 0.3.0 from Laravel’s published installer into an isolated directory on macOS arm64. The machine also had the older Laravel Installer 5.31.1. Checking `laravel --version` distinguished the two. The course run used Rust 1.99.0, Node 24.18.0 and npm 12.0.1.
 
-| Request | Fresh starter | After the lesson edits |
-| --- | --- | --- |
-| `GET /up` | 200 | 200 |
-| `GET /api/version` | 200, `{"laravel":"0.1.3"}` | 200, identical JSON |
-| `GET /api/crm-status` | 404 | 200, `{"application":"Harbour CRM","online":true}` |
+`laravel new laravel-rust-crm --rust` generated the app, frontend dependencies and its environment. I applied the chapter’s SQLite configuration and verified the generated app key was preserved. `laravel migrate` ran three migrations. `laravel dev` started the web app, queue worker and Vite.
 
-I copied the route file and appended the test directly from the written lesson. Git confirmed both files match `chapter-02` at `dc0f0bb518b6277ba2c5c3c717274dd30e592059`. The API suite passed both tests before and after reproducing `E0308`. The generated lesson has both full code blocks, a collapsed answer and working navigation to Chapter 3.
+| Check | Observed result |
+| --- | --- |
+| Starter before route edits | The home page, `/up` and `/api/version` returned 200. The version response was `{"laravel":"0.1.3"}`. |
+| Learner’s route | `/api/crm-status` went from 404 to 200 after saving the edits. The development watcher restarted the app and the endpoint returned `{"application":"Harbour CRM","online":true}`. |
+| Code comparison | Seven locally written or edited files matched `chapter-02` at `dc0f0bb518b6277ba2c5c3c717274dd30e592059`, including the route, test and SQLite configuration. |
+| API suite and compiler exercise | Both tests passed against the in-memory test configuration. Setting the Boolean to a string produced `E0308`. Both tests passed again after restoring the Boolean. |
 
-The pinned frontend install reported high-severity npm advisories for the `vgpu` dependency chain. This check ran on the local starter.
+A prior npm audit of the reference starter recorded high-severity advisories in the `vgpu` dependency chain.
 
 ## Executable and delivery evidence
 

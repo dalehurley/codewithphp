@@ -72,7 +72,7 @@ The contact feed is a manageable place to learn. It reads data, so you can try i
 
 ## Next, run the app
 
-The course starts from a pinned copy of Harbour CRM. In the next lesson you’ll start it locally and add `/api/crm-status`. A JSON response from that route will give you a working baseline for the rest of the course.
+In the next lesson you’ll install Laravel’s CLI, generate your own Harbour CRM project and write the code for `/api/crm-status`. Once your route returns JSON, you’ll have an app you can build on throughout the course.
 
 [Continue to Chapter 2 · Quick start](/series/laravel-rust-for-php-developers/chapters/02-quick-start/)
 

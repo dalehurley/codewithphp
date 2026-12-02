@@ -9,7 +9,7 @@ Each chapter opens by showing where the learner is in Harbour CRM and why the ne
 | Chapter | Outcome | Build sequence | Acceptance evidence |
 | --- | --- | --- | --- |
 | 01 · Why Laravel Rust? | Explain what Laravel Rust offers a Laravel PHP developer | Introduce Harbour CRM, map familiar concepts and work through a read-only contact-feed example | Explain throughput versus request latency and why a faster response still has to match the expected behaviour |
-| 02 · Quick start | Run Laravel Rust and reach a new route | Pin the toolchain, build assets, set up SQLite, add a typed API response | Server health, CRM status and HTTP feature test |
+| 02 · Quick start | Generate your own Laravel Rust app and reach a route you wrote | Install the Laravel CLI, scaffold with `laravel new --rust`, configure course versions and SQLite, and write a typed route and its test | Generated app boots, starter checks pass and the learner’s route returns the expected JSON |
 | 03 · Rust types and Cargo | Model a deal stage | Add a module, use a struct and enum, match variants | Unit tests and exhaustive matching exercise |
 | 04 · Ownership and borrowing | Display contact data without consuming it | Move an owned value, borrow a string, mutate through an exclusive reference | Unit tests and compiler diagnostic exercise |
 | 05 · Errors, traits and async | Return a usable outcome from fallible logic | Parse an optional field, implement FromStr, await an async lookup | Unit tests and a tested async route |
@@ -23,4 +23,4 @@ Each chapter opens by showing where the learner is in Harbour CRM and why the ne
 | 13 · Queued exports | Process a team export outside HTTP | Queue IDs, use an idempotent job and read workspace-scoped output | Job fake, job result and real SQLite worker |
 | 14 · Rehearse a migration | Check release and rollback readiness | Build release, smoke-test, reconcile a sample cutover | Local release evidence and a PHP fallback checklist |
 
-Git uses a linear course branch with one endpoint tag per chapter. The first tag stands on the original skeleton history. Future beta refreshes can have separate tags to keep links and code stable. The course hub indexes chapter Pages, research, the companion repository and the tutorial pilot.
+Learners generate their own project with the Laravel CLI in Chapter 2 and write each chapter’s changes in that project. The companion repository has one reference tag per chapter so learners can compare finished examples. The course hub indexes the lessons, research, GitHub references and the tutorial pilot.

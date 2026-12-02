@@ -9,7 +9,7 @@
 
 ## Before and after
 
-The baseline was frozen before editing from the generated site at commit `7bb1eb7b42d5fe95120c88ab7e58148fbb816d67`. Both versions were measured from Astro’s generated lesson bodies. Counts exclude site navigation, heading permalinks, code blocks and code-copy controls. A word is a word-like segment from Node’s English (Australia) `Intl.Segmenter`.
+The baseline was frozen before editing from the generated site at commit `7bb1eb7b42d5fe95120c88ab7e58148fbb816d67`. The revised measurement below is from commit `cfaa97277d7a80441d5375431fd317c00181c6bb`, before the later change to the CLI setup. Both versions were measured from Astro’s generated lesson bodies. Counts exclude site navigation, heading permalinks, code blocks and code-copy controls. A word is a word-like segment from Node’s English (Australia) `Intl.Segmenter`.
 
 | Reader task or content measure | Before | After |
 | --- | --- | --- |
@@ -28,7 +28,7 @@ These measurements establish changes in the actual pages and check the teaching 
 
 ## Reproduce the comparison
 
-Build the baseline commit and this revision into separate output directories using each revision’s lockfile. Run the measurement script from this revision with Node 24 and the repository’s installed dependencies.
+Build the two commits above into separate output directories using each revision’s lockfile. Run the measurement script from the course repository with Node 24 and the installed dependencies.
 
 ```sh
 node research/laravel-rust-course/measure-introduction.mjs /path/to/baseline/dist /path/to/revised/dist
