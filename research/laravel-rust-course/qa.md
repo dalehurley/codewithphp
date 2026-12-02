@@ -10,7 +10,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | --- | --- | --- | --- | --- | --- | --- |
 | 01 | The North workspace’s contact feed gives the learner a starting point and introduces the response review | Launch date and continued investment in PHP verified against Laravel. Ownership matches the Rust Book | The benchmark separates peak throughput from response time at a steady request rate | The tagged contact-feed test confirms the fixture order, guest response and workspace isolation | Two short JSON samples and a workspace rule support three steps ending with Pass or Needs a fix. The worked answer identifies the extra South contact and gives the expected order | The learner moves from checking a sample on the page to testing their own route in Chapter 2 |
 | 02 | Installs the new Laravel CLI and generates a project for the reader to build | Distinguishes the new CLI, the compiled app’s commands, Cargo and Vite | Official installer delivered Laravel CLI 0.3.0. The generated app was configured for SQLite and three starter migrations ran | Starter health and version returned 200. Saving the learner’s route triggered a restart and returned the expected JSON. Both tests passed | The string value reproduced E0308. Restoring the Boolean made both tests pass again | Seven files written or edited in the generated project matched the Chapter 2 GitHub reference byte for byte |
-| 03 | Pipeline enum reused in chapter 10 | Struct, enum and module explanations match Rust language behaviour | Public re-export, four stages and exhaustive mapping checked | Stage-name and terminal-state test | New unhandled enum case reproduced as E0004 | Enum introduced in chapter-03 |
+| 03 | A Harbour follow-up list gives the four stages a purpose | Compares Eloquent’s backed enum and Composer’s two files with the Rust stage and Cargo | Complete learner-authored type and module edits match the tagged implementation and pass `cargo check --locked` | Public import works. The test checks all four labels and closed flags. Both Chapter 2 API tests still pass | Added OnHold, reproduced E0004, applied the worked answer, passed the expanded test and restored the four-stage version | GitHub tag identifies the original unit test. Chapter 4 picks up with an owned string |
 | 04 | Contact-name wrapper reused in chapter 08 | Owned, shared and exclusive access each have an example | Constructor, slice borrowing, trim and consuming method match source | Unit test reads, mutates and moves the value | Simultaneous immutable and mutable use reproduced as E0502 | Wrapper introduced in chapter-04 |
 | 05 | Known and unknown stage requests have different outcomes | Optional, fallible and asynchronous behaviour distinguished | Version-matched Params extractor and FromStr | Unit test covers missing, valid and invalid values, HTTP test covers 200 and 404 | Import answer distinguishes blank from malformed | Parser and endpoint in chapter-05 |
 | 06 | Workspace and viewer defaults carry into auth | Forward-only migrations ordered by dependency | Nullable foreign key allows earlier user rows to survive | Workspace test and local forward migration run | Multiple-workspace answer puts role on membership | Two migrations in chapter-06 |
@@ -29,7 +29,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | --- | --- |
 | 01 | Opens on the North workspace’s contact feed, then explains how the learner’s Laravel experience applies to it. |
 | 02 | Leads from Chapter 1’s request to a project the reader generates, checks and changes in their own directory. |
-| 03 | Connects the status response to the need for a fixed set of deal states. |
+| 03 | Opens on the sales team’s follow-up list and carries the Chapter 2 Boolean type check into a business rule. |
 | 04 | Contrasts a copyable deal stage with the text used by the contact feature. |
 | 05 | Motivates optional data and parse errors with the deal-stage route. |
 | 06 | Defines a workspace before introducing the schema and role flag. |
@@ -56,6 +56,39 @@ I installed Laravel CLI 0.3.0 from Laravel’s published installer into an isola
 | API suite and compiler exercise | Both tests passed against the in-memory test configuration. Setting the Boolean to a string produced `E0308`. Both tests passed again after restoring the Boolean. |
 
 A prior npm audit of the reference starter recorded high-severity advisories in the `vgpu` dependency chain.
+
+## Chapter 3 before-and-after check
+
+The baseline is the previous Chapter 3 draft at site commit `55532f8` and its original unit test at CRM checkpoint `chapter-03` (`d559c1b`). For the follow-along run, I copied a completed Chapter 2 app generated with Laravel CLI 0.3.0 into a temporary directory, then applied the printed Chapter 3 instructions. The run used Rust 1.99.0 on macOS arm64.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust code blocks in Build it and Verify it | 1 enum declaration, with methods, module wiring and test left to the reader | 4 blocks covering the type and both methods, both module edits, and the complete test |
+| Deliberate stage-rule regressions detected | 4 out of 8 (50%) | 8 out of 8 (100%) |
+| What a reader can reproduce in the OnHold exercise | Add the variant and build. The explanation names the affected method | Reproduce E0004, apply the exact fix, check the new case and restore the original four cases |
+
+For the regression comparison, each trial changed either a stage’s label or its closed flag in the same implementation. Both suites passed before any changes. Each trial ran both suites separately and counted a failing assertion as catching the change.
+
+| Stage | Original test caught | Walkthrough test caught |
+| --- | --- | --- |
+| Prospect | Wrong closed flag | Wrong label and wrong closed flag |
+| Qualified | Wrong label | Wrong label and wrong closed flag |
+| Won | Wrong closed flag | Wrong label and wrong closed flag |
+| Lost | Wrong closed flag | Wrong label and wrong closed flag |
+
+The follow-along began with two passing API tests. The printed module edits passed `cargo check --locked`, and the new stage test and both API tests passed. Adding only `OnHold` reproduced `error[E0004]` at the `match` in `as_str`. Applying the worked answer made the five-case test pass. Removing the exercise edits returned the project to the four-stage version with three passing tests.
+
+Chromium checks at 390px and 1280px rendered all seven sections, the stage table and the code. The answer opened on click and the Chapter 4 link loaded. The Astro build and internal link checks also passed.
+
+These measurements establish the coverage and reproducibility of the examples. A learner study would be needed to measure comprehension or completion time.
+
+To reproduce the code checks with the course Rust toolchain on PATH, run this from the site checkout with your completed Chapter 2 project and the CRM reference repository.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-03.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
 
 ## Executable and delivery evidence
 
