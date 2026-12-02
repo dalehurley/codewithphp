@@ -11,7 +11,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 01 | The North workspace’s contact feed gives the learner a starting point and introduces the response review | Launch date and continued investment in PHP verified against Laravel. Ownership matches the Rust Book | The benchmark separates peak throughput from response time at a steady request rate | The tagged contact-feed test confirms the fixture order, guest response and workspace isolation | Two short JSON samples and a workspace rule support three steps ending with Pass or Needs a fix. The worked answer identifies the extra South contact and gives the expected order | The learner moves from checking a sample on the page to testing their own route in Chapter 2 |
 | 02 | Installs the new Laravel CLI and generates a project for the reader to build | Distinguishes the new CLI, the compiled app’s commands, Cargo and Vite | Official installer delivered Laravel CLI 0.3.0. The generated app was configured for SQLite and three starter migrations ran | Starter health and version returned 200. Saving the learner’s route triggered a restart and returned the expected JSON. Both tests passed | The string value reproduced E0308. Restoring the Boolean made both tests pass again | Seven files written or edited in the generated project matched the Chapter 2 GitHub reference byte for byte |
 | 03 | A Harbour follow-up list gives the four stages a purpose | Compares Eloquent’s backed enum and Composer’s two files with the Rust stage and Cargo | Complete learner-authored type and module edits match the tagged implementation and pass `cargo check --locked` | Public import works. The test checks all four labels and closed flags. Both Chapter 2 API tests still pass | Added OnHold, reproduced E0004, applied the worked answer, passed the expanded test and restored the four-stage version | GitHub tag identifies the original unit test. Chapter 4 picks up with an owned string |
-| 04 | Contact-name wrapper reused in chapter 08 | Owned, shared and exclusive access each have an example | Constructor, slice borrowing, trim and consuming method match source | Unit test reads, mutates and moves the value | Simultaneous immutable and mutable use reproduced as E0502 | Wrapper introduced in chapter-04 |
+| 04 | Follow a padded contact name from the form to the saved value | Maps a PHP trim and PHP reference to Rust’s separate ownership and borrow rules | The complete type and module edits match the tagged implementation | Four inputs check reading, trimming and moving. Reproduced E0382 and restored the passing test | Reproduced E0502 in a side-by-side preview. A separate owned copy preserves the original. Reading before the trim also works when you only need the earlier value | Five tests pass across the course app. Chapter 5 moves from valid text to missing and invalid input |
 | 05 | Known and unknown stage requests have different outcomes | Optional, fallible and asynchronous behaviour distinguished | Version-matched Params extractor and FromStr | Unit test covers missing, valid and invalid values, HTTP test covers 200 and 404 | Import answer distinguishes blank from malformed | Parser and endpoint in chapter-05 |
 | 06 | Workspace and viewer defaults carry into auth | Forward-only migrations ordered by dependency | Nullable foreign key allows earlier user rows to survive | Workspace test and local forward migration run | Multiple-workspace answer puts role on membership | Two migrations in chapter-06 |
 | 07 | Two local roles and login path | Authentication, CSRF and editor access distinguished | Verified guard, input rules, login throttling, logout, demo seeder and history handling | Feature tests, browser editor sign-in and sign-out, and a read-only viewer screen | Viewer write is exercised in chapter 08 | Auth and dashboard in chapter-07 |
@@ -30,7 +30,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 01 | Opens on the North workspace’s contact feed, then explains how the learner’s Laravel experience applies to it. |
 | 02 | Leads from Chapter 1’s request to a project the reader generates, checks and changes in their own directory. |
 | 03 | Opens on the sales team’s follow-up list and carries the Chapter 2 Boolean type check into a business rule. |
-| 04 | Contrasts a copyable deal stage with the text used by the contact feature. |
+| 04 | Opens on the Laravel PHP trim the reader already knows and shows why the import preview needs two versions of the name. |
 | 05 | Motivates optional data and parse errors with the deal-stage route. |
 | 06 | Defines a workspace before introducing the schema and role flag. |
 | 07 | Distinguishes signing in from deciding who may edit the workspace. |
@@ -86,6 +86,41 @@ To reproduce the code checks with the course Rust toolchain on PATH, run this fr
 
 ```bash
 python3 research/laravel-rust-course/verify-chapter-03.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 4 before-and-after check
+
+The baseline is the previous Chapter 4 draft at site commit `747550f` and its original unit test in CRM checkpoint `chapter-04` (`03766b1`). I copied the CLI-generated Chapter 2 app, applied the printed Chapter 3 edits, then followed the new Chapter 4 instructions. The run used Rust 1.99.0 on macOS arm64.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust code blocks in Build it and Verify it | One fragment with two methods. The rest of the type, module wiring and test were described in prose | Three blocks with the complete type, module edits and a public integration test |
+| Inputs exercised by the normalisation test | One name with spaces at the edges | Four inputs covering edge spaces, an already-clean name, tabs and newlines, and repeated internal spaces |
+| Seeded normalisation errors detected | 3 out of 5 (60%) | 5 out of 5 (100%) |
+| Borrowing exercise | A one-line prompt asks why a borrow fails | A copyable test reproduces the compiler error, and a one-line fix lets both original and cleaned values be read after trimming |
+
+Both test versions passed on the same unmodified implementation. Each trial then changed one operation and ran both tests independently.
+
+| Seeded error | Original test | Revised test |
+| --- | --- | --- |
+| Construction trims before the original is read | Caught | Caught |
+| Reading hides untrimmed text | Caught | Caught |
+| Trimming leaves trailing whitespace | Caught | Caught |
+| Trimming removes spaces and leaves tabs and newlines | Missed | Caught |
+| Trimming collapses repeated spaces inside the name | Missed | Caught |
+
+The extra read after `into_string()` reproduced E0382. The import preview reproduced E0502 while holding a borrowed view across the trim. Keeping an owned original allowed both assertions after the trim. Moving the borrow’s last use before the trim also compiled and passed. The final working app passed two contact-name tests, one deal-stage test and both API tests.
+
+Chromium checks at 390px and 1280px verified the three exercise steps, the collapsible answer and the Chapter 5 link. The Astro build and internal link checks also passed.
+
+These results measure the code and the steps readers can reproduce. Measuring comprehension would require a learner study.
+
+To replay the checks with the course Rust toolchain on PATH, run this from the site checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-04.py \
   --project /path/to/your/chapter-2/laravel-rust-crm \
   --reference /path/to/reference/laravel-rust-crm
 ```
