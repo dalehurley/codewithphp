@@ -8,7 +8,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 
 | Chapter | What you’ll build | From Laravel PHP | Build it | Verify it | Try it | Checkpoint |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01 | Learning goals introduce Laravel Rust, transferable skills and benchmark literacy | Launch date and continued investment in PHP verified against Laravel. Ownership matches the Rust Book | The contact-feed example connects equivalent request behaviour with peak throughput, steady-load latency and build phase | A faster response still fails the workspace-isolation check if it includes another team’s contact | The billing example asks when it makes sense to stay with Laravel PHP | Verified GitHub tags and the pinned starter's API test. Chapter 02 continues with a typed status route |
+| 01 | One contact-feed request gives the learner a starting point for Rust | Launch date and continued investment in PHP verified against Laravel. Ownership matches the Rust Book | The ordered fixture response and benchmark distinguish the HTTP contract, peak throughput, steady-load latency and build phase | The tagged contact-feed test confirms the fixture order, guest response and workspace isolation | Two questions precede the answers, which are collapsed by default on the website | Chapter 02 resumes with a typed status route and the Chapter 1 GitHub tag is linked |
 | 02 | First route is reachable before Rust 101 | Cargo and application CLI have distinct jobs | Clone, SQLite key, migrations, assets and route are in learner order | Status route test and local release health check | Wrong Boolean type reproduced as E0308 | Status route and test in chapter-02 |
 | 03 | Pipeline enum reused in chapter 10 | Struct, enum and module explanations match Rust language behaviour | Public re-export, four stages and exhaustive mapping checked | Stage-name and terminal-state test | New unhandled enum case reproduced as E0004 | Enum introduced in chapter-03 |
 | 04 | Contact-name wrapper reused in chapter 08 | Owned, shared and exclusive access each have an example | Constructor, slice borrowing, trim and consuming method match source | Unit test reads, mutates and moves the value | Simultaneous immutable and mutable use reproduced as E0502 | Wrapper introduced in chapter-04 |
@@ -27,7 +27,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 
 | Chapter | Opening check |
 | --- | --- |
-| 01 | Defines the framework and PHP context before the CRM example. Introduces the app and the reader’s path through it. |
+| 01 | Opens on the North workspace’s contact feed, then explains how the learner’s Laravel experience applies to it. |
 | 02 | Moves from the first chapter’s request example to a local route and a known working setup. |
 | 03 | Connects the status response to the need for a fixed set of deal states. |
 | 04 | Contrasts a copyable deal stage with the text used by the contact feature. |
@@ -43,6 +43,8 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 14 | Starts with the completed app and sets up the local cutover rehearsal. |
 
 ## Executable and delivery evidence
+
+- [Introduction research and before-and-after measurements](introduction-review.md)
 
 - Checked formatting, Rust tests, TypeScript and frontend builds in a separate checkout at every course tag. The last checkpoint has 18 passing Rust tests.
 - Built the Code with PHP site and checked all 14 generated chapter routes for six section headings, their GitHub tag and the next chapter link. The course index links to every chapter.

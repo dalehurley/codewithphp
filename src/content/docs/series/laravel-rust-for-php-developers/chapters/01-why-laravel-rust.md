@@ -6,45 +6,46 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-If you’ve built a Laravel app in PHP, you already know the shape of the app we’re about to build. A route receives a request, a handler checks what the user can do, and a model loads or saves the data. Laravel Rust brings those conventions to a web framework written in Rust. Laravel released its first beta on 1 December 2026 and has said it will keep investing in Laravel PHP. [Laravel Rust announcement](https://laravel.com/blog/introducing-laravel-for-rust) · [Letter to the Laravel community](https://laravel.com/blog/a-letter-to-the-laravel-community)
+A teammate opens Harbour CRM’s contact feed from the North workspace. Ada and Zoe appear, in that order. Someone in the South workspace has added a contact too. That row belongs to another team and stays out of the response.
 
-Over this course, you’ll build Harbour CRM for a small sales team. It starts with a single route and grows into an app where teammates sign in, keep track of contacts and companies, move deals through a pipeline and schedule follow-ups. Each feature gives you a reason to learn a piece of Rust.
+If you’ve written a Laravel feature test in PHP, you can probably picture the assertions. That’s our starting point for Rust. We’ll follow one request from the browser to the database, look at the decisions the two frameworks share and see where Rust asks you to be more explicit.
 
-Why might you reach for Rust when you already know a productive framework? Start with a familiar request in Harbour CRM. A teammate signs in and opens the contact list. Follow what carries over from PHP, what the Rust compiler can check for you and where performance might make a practical difference.
+## Follow one request
 
-## What you’ll learn
+The browser asks for `GET /crm/contacts.json?page=1`. The app identifies the signed-in user, finds their workspace, orders the contacts by name and returns a page of JSON. Here’s the first page from the course fixture with just the names shown.
 
-By the end of this chapter you’ll be able to explain what Laravel Rust shares with Laravel PHP, name a few ways Rust changes the work, and read a framework benchmark without confusing throughput with request latency. You can do this chapter with your existing Laravel knowledge. The local setup and your first route come next.
+```json
+{"data":[{"name":"Ada"},{"name":"Zoe"}]}
+```
 
-## From Laravel PHP
+When a guest sends the same request with `Accept: application/json`, the app returns **401 Unauthorized**. Those are behaviours you can test from either implementation. In [Chapter 12](/series/laravel-rust-for-php-developers/chapters/12-json-over-http/) you’ll build the feed and run the test that checks the order, the guest response and the workspace boundary.
 
-### Why this is a natural evolution
+## What Laravel brings to Rust
 
-What made many of us love Laravel PHP was how much time it gave back. Routing, migrations, validation, queues and testing already fit together. We could spend our effort on questions like who can edit a contact or how a deal advances. The same approach works in Rust. You’ll have new tools to learn, and you’ll recognise the problems they help you solve.
+Laravel Rust is a web framework written in Rust that carries over Laravel’s conventions for routing, validation, database access and more. Laravel released its first beta on 1 December 2026 and committed to continued investment in Laravel PHP. A second implementation gives PHP developers a way into Rust with familiar problems and a community that knows how to solve them. [Laravel Rust announcement](https://laravel.com/blog/introducing-laravel-for-rust) · [Letter to the Laravel community](https://laravel.com/blog/a-letter-to-the-laravel-community)
 
-Think through a request you know. A signed-in teammate asks for contacts. The route picks a handler, the handler identifies the workspace, a query loads the page of records, and a response returns JSON. You can carry the whole testable contract into Rust, including which fields appear in the response, how pagination is ordered and what a guest receives. The handler and its framework dependencies are written for the new runtime.
+Think about what makes adding a feature in Laravel feel pleasant. Once there’s a place for the route, a way to validate the request and a way to test the response, you can spend more of your time deciding how the feature should work. The Rust framework makes similar decisions about where those pieces belong. The code you write inside them changes.
 
-| Familiar in Laravel PHP | In the Rust course |
+| What you already do in Laravel PHP | How you’ll do it in this course |
 | --- | --- |
-| A route calls a controller or closure | A route calls a Rust handler with typed inputs and an explicit return type |
-| A Form Request validates input | Incoming values are parsed and validated into a Rust struct |
-| Eloquent models and migrations describe persisted data | The Rust framework supplies models, a query builder and migrations |
-| Artisan runs application commands | The Rust application exposes commands such as `migrate`. Cargo builds, runs and tests the Rust project |
-| An HTTP feature test asserts an observable response | A Rust feature test makes the request and checks the same contract |
+| Send a request to a controller or closure | Register a route and give a Rust handler typed inputs and a return type |
+| Validate a form before saving | Parse and validate the request into a Rust struct |
+| Use Eloquent and migrations to work with data | Use Laravel Rust’s models, query builder and migrations |
+| Run Artisan commands and feature tests | Run app commands through the compiled app. Use Cargo to build and run tests |
 
 [Laravel Rust documentation](https://laravel.com/rust/docs) · [Laravel PHP Eloquent documentation](https://laravel.com/php/docs/13.x/eloquent)
 
-### What Rust changes
+## Where Rust changes the work
 
-- **Types and ownership.** A contact-feed response can declare its fields and types in a struct. When code supplies an incompatible value, the compiler can catch the mismatch before the app runs. Ownership and borrowing describe who controls a value and when other code may read or change it. You’ll practise this with a contact name in chapter 04. Tests still check application behaviour such as workspace isolation and pagination. [The Rust Book on ownership](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html)
-- **Concurrency and resource use.** Laravel Rust uses Axum and Tokio. While an async handler waits on I/O, the runtime can make progress on other work. A slow SQL query still needs attention, and your database connection pool still has a limit. An equivalent workload is the way to find out how much benefit your app gets. [Laravel Rust announcement](https://laravel.com/blog/introducing-laravel-for-rust#extreme-performance-and-async-to-the-core)
-- **Builds and ecosystem.** You compile a Rust application for its deployment target. Your team needs to learn the toolchain and verify package equivalents, build times and operational support. The course uses a pinned beta with SQLite. Laravel PHP remains a productive choice when the current app meets its goals and relies on integrations the team already knows how to maintain. [Laravel Rust installation](https://laravel.com/rust/docs) · [Letter to the Laravel community](https://laravel.com/blog/a-letter-to-the-laravel-community#what-about-php)
+**The compiler asks for more detail.** In the next chapter the status route declares an `online` field with the type `bool`. You’ll try putting the string `"yes"` there and see the compiler catch it before you send a request. The compiler can check the types you give it. You still write the test that proves North’s contact feed contains only North’s contacts.
 
-## Work through a CRM example
+**You decide who owns a value.** A `String` can move into another part of the program, or that part can borrow the text. You’ll learn the difference using a contact name in Chapter 4. The same type returns in Chapter 8 when you build the contact form. [The Rust Book on ownership](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html)
 
-### What Laravel’s benchmark tells us
+**Waiting for I/O leaves room for other work.** Laravel Rust is built on Axum and Tokio. While a handler is waiting for an async database query, the runtime can run other ready work. The database still has to execute the query, so indexing and connection limits still matter. A Rust app also has a compilation step and a different package ecosystem. Those costs belong in the comparison. [Laravel Rust announcement](https://laravel.com/blog/introducing-laravel-for-rust#extreme-performance-and-async-to-the-core)
 
-Throughput is the number of successful requests served per second. Latency is the time a request takes. A p95 of 111 ms means about 95% of measured requests finished within 111 ms. Start by asking which of these measures reflects the problem your users experience.
+## Read the performance claim with the workload in mind
+
+Say the sales team complains that opening Contacts feels slow when everyone starts work. You’d measure latency, which is how long a request takes, and look at the slower end of the distribution. The 95th percentile, or p95, is a point at or below which about 95% of the measured requests finished. Throughput answers a separate question about how many requests the app can serve in a given time.
 
 | Laravel Cloud test | Laravel PHP | Laravel Rust |
 | --- | ---: | ---: |
@@ -52,30 +53,27 @@ Throughput is the number of successful requests served per second. Latency is th
 | p95 at a steady 50 requests/s | 111 ms | 93 ms |
 | Median cold build phase | 27 s | 3 min 1 s |
 
-The traffic hit two read-only endpoints against a small MySQL dataset. Each framework’s best ramp window can occur at a different load. At the fixed 50 requests per second, both applications handled the offered traffic. If Harbour’s contact list is slow first thing in the morning, you’d want to know how long the list takes to load under that morning traffic. The benchmark gives you a reason to measure it and shows why the work of compiling the app belongs in the comparison too. [Benchmark methodology and results](https://laravel.com/blog/laravel-rust-benchmark)
+The headline 18× comes from the first row. The test used two read-only endpoints and a small MySQL dataset. At the same steady rate, both implementations served about 50 requests a second and the p95 values were 18 ms apart. If the team wants the Contacts page to open faster in the morning, the useful experiment is to run the same contact query against the same data and traffic in both implementations. Keep the existing response behaviour in the test, then compare timings. [Benchmark methodology and results](https://laravel.com/blog/laravel-rust-benchmark)
 
-### What a contact feed has to get right
-
-Imagine that the sales team’s contact list reads from a Laravel PHP endpoint and you want to try implementing that endpoint in Rust. Either version should list the same contacts, in the same order, with the same fields. A guest who requests JSON should get a 401. A signed-in teammate should see only their own workspace, the part of the app that holds their team’s records.
-
-That gives you a useful first comparison. Put two fictional workspaces in your test data and make the same requests in both apps. Once the results agree, compare timings with the same data and traffic. The exercise stays small because the feed only reads contacts. PHP can keep handling edits and sign-in while you try the Rust version locally.
-
-In Chapter 12 you’ll build that feed in Harbour CRM. In Chapter 14 you’ll run the compiled app, compare sample data and practise returning traffic to PHP. For now, use the contact feed to see how the Laravel knowledge you already have applies to Rust.
-
-## Check your understanding
-
-Suppose the Rust feed responds faster under the same load, but its response contains a contact from another workspace. Would you send users to it?
-
-Keep serving the PHP feed. The Rust version needs to pass the same workspace checks before its performance helps the team. Use a test with two workspaces to prove that each caller only gets their own contacts.
+The contact feed is a manageable place to learn. It reads data, so you can try it locally while PHP continues to own sign-in and writes. In [Chapter 14](/series/laravel-rust-for-php-developers/chapters/14-rehearse-a-cutover/) you’ll take that idea through a local release and rehearse sending requests back to PHP.
 
 ## Try it
 
-**Exercise.** A billing dashboard peaks at 8 requests/s. Its p95 is 95 ms against a target of 150 ms. An important PHP billing integration needs an upgrade this quarter. A teammate proposes moving sign-in and the dashboard to Rust to get the benchmark’s 18× multiplier. What would you do this quarter, and what evidence would change your mind?
+1. The Rust feed returns in half the time, and North’s response includes a contact from South. What needs to happen before you compare the two versions again?
+2. Your Laravel PHP billing dashboard meets its latency target. A billing integration needs upgrading this quarter. Someone points to the 18× headline and proposes rewriting the dashboard now. Which work comes first, and what evidence would make you reconsider?
 
-**Answer.** Upgrade the integration in PHP. The dashboard already meets its latency target, and moving sign-in would mean rebuilding and testing authentication. The benchmark measured throughput on a different workload. A measured problem in your own app would give you a reason to compare an equivalent Rust implementation.
+<details>
+<summary>Check your answers</summary>
 
-## Checkpoint
+1. Fix how the feed scopes the query and run the test with both workspaces again. Once the responses match, the speed comparison has a useful starting point.
+2. Upgrade the billing integration in PHP. Measure a concrete problem in your own app before trying Rust on it. If one turns up, compare the two implementations on an equivalent workload.
 
-The chapter 01 tag is the pinned starting point for Harbour CRM. Browse `Cargo.toml`, `Cargo.lock` and `rust-toolchain.toml` to see which framework and toolchain Chapter 2 will use. The starter has an `/api/version` example. In the next chapter you’ll run the starter locally and add `/api/crm-status` with its own feature test. [Browse chapter-01 on GitHub](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-01) · [Compare chapter-01 with chapter-02](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-01...chapter-02)
+</details>
 
-Continue to [02 · Quick start](/series/laravel-rust-for-php-developers/chapters/02-quick-start/).
+## Next, run the app
+
+The course starts from a pinned copy of Harbour CRM. In the next lesson you’ll start it locally and add `/api/crm-status`. A JSON response from that route will give you a working baseline for the rest of the course.
+
+[Continue to Chapter 2 · Quick start](/series/laravel-rust-for-php-developers/chapters/02-quick-start/)
+
+[Browse chapter-01 on GitHub](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-01) · [Compare with chapter-02](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-01...chapter-02)
