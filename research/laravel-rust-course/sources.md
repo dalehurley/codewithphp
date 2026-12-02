@@ -1,0 +1,99 @@
+# Laravel Rust launch and documentation research
+
+Reviewed on 2 December 2026 against Laravel’s 1 December public beta announcement and the tagged v0.1.3 framework source.
+
+## Announcements and compatibility
+
+- Taylor Otwell wrote the framework release post. Aaron Francis wrote the broader framework and Cloud release post. The first public beta includes an MIT-licensed framework on Axum and Tokio. [Framework release](https://laravel.com/blog/introducing-laravel-for-rust) · [Broader release](https://laravel.com/blog/laravel-rust-and-laravel-cloud-for-every-framework) · [Tagged source and licence](https://github.com/laravel/framework-rust/tree/v0.1.3)
+- Laravel's community letter describes continued investment in Laravel PHP. A shared community and conventions let developers transfer skills across implementations. Existing PHP packages and application code require a compatibility inventory. [Laravel community letter](https://laravel.com/blog/a-letter-to-the-laravel-community)
+- The learning project uses application skeleton v0.1.2 and framework crate v0.1.3, with Cargo.lock and Rust 1.99.0. The skeleton expects Rust 1.99 or newer and a supported recent Node.js release. Its default database is PostgreSQL. The course selects the SQLite Cargo feature and a local SQLite URL. [Tagged skeleton](https://github.com/laravel/rust/tree/v0.1.2) · [Pinned installation guide](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/installation.md)
+- Laravel's Cloud benchmark reports peak successful throughput of 1,774 RPS for Rust and 97 RPS for PHP on a small, read-only MySQL workload. The published statistic is each implementation’s best successful ten-second window. The reported median cold Cloud build is roughly three minutes for Rust and 27 seconds for PHP. Those figures motivate a pilot and a measurement plan for the learner’s workload. [Benchmark method and results](https://laravel.com/blog/laravel-rust-benchmark)
+- Spatie announced Rust ports for selected packages, including beta Flare integration. Audit particular requirements against crate versions, maintainer support and data compatibility. [Spatie's announcement](https://spatie.be/blog/weve-brought-our-packages-to-rust)
+- The launch's indicative stable-release window was six to eight weeks after beta feedback. Build against fixed dependencies and treat the release timetable as provisional. [Broader release](https://laravel.com/blog/laravel-rust-and-laravel-cloud-for-every-framework)
+
+## Documentation map
+
+| Area | What transfers from PHP | Rust boundary |
+| --- | --- | --- |
+| Setup and application structure | Environment config, an application entry point and CLI tooling | Cargo feature selection, compiled commands, explicit Rust modules and a pinned toolchain |
+| Request lifecycle | Route groups, web and API middleware, handlers and responses | Typed extractors, async execution and errors returned through Result |
+| Rendering | Shared props, Inertia navigation and React components | Rust handlers supply the props and the starter uses Vite Plus. Other server views use the documented template engine |
+| Database | Model mapping, migrations, seeding, factories, relationships and pagination | Rust structs and typed column filters, explicit relationship loading and forward-only migrations |
+| Security | Sessions, CSRF, password hashing, authentication and policy checks | Register the guard, resolve users with extractors and explicitly scope queries to the workspace |
+| Background execution | Queues, workers, schedules and retries | Jobs use compiled types. Use workflows for durable multi-step state and Tokio tasks for in-process concurrency |
+| Communication | Mail, notifications, events and broadcasting | Verify transports, credentials, provider contracts and Rust-specific APIs before porting integrations |
+| Operations | Cache, file storage, rate limiting, logs, deployment and health | Rebuild for the target OS, manage web and worker processes and check available Cargo features |
+| Testing | Test requests, database assertions and fakes | Cargo is the runner. A test's application configuration controls the isolated database and subsystem drivers |
+
+The CRM exercises use a deliberately small part of the framework. The linked source inventory covers the remaining beta guide files for further research. Use the pin when examples in rolling online docs differ.
+
+## Pinned guide inventory
+
+- [Authentication](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/authentication.md)
+- [Authorization](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/authorization.md)
+- [Broadcasting](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/broadcasting.md)
+- [Cache](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/cache.md)
+- [Configuration](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/configuration.md)
+- [Console](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/console.md)
+- [Service Container](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/container.md)
+- [The Context](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/context.md)
+- [Cookies](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/cookies.md)
+- [CSRF Protection](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/csrf.md)
+- [Database](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/database.md)
+- [Deployment](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/deployment.md)
+- [Development](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/development.md)
+- [documentation](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/documentation.md)
+- [Encryption](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/encryption.md)
+- [Error Handling](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/errors.md)
+- [Events](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/events.md)
+- [Database: Model Factories](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/factories.md)
+- [Feature Flags](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/feature-flags.md)
+- [File Storage](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/filesystem.md)
+- [Handlers](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/handlers.md)
+- [Hashing](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/hashing.md)
+- [Head Metadata](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/head.md)
+- [HTTP Client](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/http-client.md)
+- [Inertia](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/inertia.md)
+- [Installation](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/installation.md)
+- [Request Lifecycle](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/lifecycle.md)
+- [Logging](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/logging.md)
+- [Lottery](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/lottery.md)
+- [Mail](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/mail.md)
+- [Middleware](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/middleware.md)
+- [Database: Migrations](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/migrations.md)
+- [Database: Model Relationships](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/model-relationships.md)
+- [Database: Models](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/models.md)
+- [Notifications](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/notifications.md)
+- [Package Development](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/packages.md)
+- [Database: Pagination](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/pagination.md)
+- [Resetting Passwords](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/passwords.md)
+- [The Prelude](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/prelude.md)
+- [Processes](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/processes.md)
+- [Database: Query Builder](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/queries.md)
+- [Queues](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/queues.md)
+- [Rate Limiting](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/rate-limiting.md)
+- [Redis](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/redis.md)
+- [Requests](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/requests.md)
+- [Responses](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/responses.md)
+- [Routing](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/routing.md)
+- [Task Scheduling](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/scheduling.md)
+- [Database: Schema Builder](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/schema.md)
+- [Search](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/search.md)
+- [Database: Seeding](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/seeding.md)
+- [Session](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/session.md)
+- [Slack](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/slack.md)
+- [SMS](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/sms.md)
+- [Social Login](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/social-login.md)
+- [Strings](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/strings.md)
+- [Directory Structure](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/structure.md)
+- [Concurrency and Tasks](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/tasks.md)
+- [Templates](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/templates.md)
+- [Testing](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/testing.md)
+- [Dates and Time](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/time.md)
+- [Tracing](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/tracing.md)
+- [URL Generation](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/urls.md)
+- [Validation](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/validation.md)
+- [Email Verification](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/verification.md)
+- [Views](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/views.md)
+- [WebSockets](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/websockets.md)
+- [Workflows](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/workflows.md)

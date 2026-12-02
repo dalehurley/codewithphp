@@ -161,6 +161,17 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Laravel Rust for PHP Developers',
+          collapsed: true,
+          items: [
+            { label: 'Series Overview', link: '/series/laravel-rust-for-php-developers/' },
+            {
+              label: 'Chapters',
+              autogenerate: { directory: 'series/laravel-rust-for-php-developers/chapters' },
+            },
+          ],
+        },
+        {
           label: 'Build a CRM with Laravel 12',
           collapsed: true,
           items: [

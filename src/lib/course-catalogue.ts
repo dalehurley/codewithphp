@@ -21,6 +21,13 @@ export const courseCovers = {
     artwork: 'windows',
     mark: undefined,
   },
+  'laravel-rust-for-php-developers': {
+    title: 'Laravel Rust for PHP Developers',
+    description: 'Learn Rust by building Harbour CRM.',
+    color: 'coral',
+    artwork: 'symbol',
+    mark: 'fn',
+  },
   'php-8-6': {
     title: 'What’s new in PHP 8.6',
     description: 'Try language changes and upgrade examples.',
@@ -116,7 +123,7 @@ export const featuredCourses: CourseSlug[] = [
 export const catalogueTracks: { id: string; title: string; courses: CourseSlug[] }[] = [
   { id: 'start-here', title: 'Start here', courses: ['php-basics', 'php-8-6', 'php-misconceptions', 'build-crm-laravel-12'] },
   { id: 'switch-languages', title: 'Switch languages', courses: [
-    'php-typescript-developers', 'php-for-java-developers', 'python-developers-love-php-laravel', 'rails-developers-love-laravel',
+    'laravel-rust-for-php-developers', 'php-typescript-developers', 'php-for-java-developers', 'python-developers-love-php-laravel', 'rails-developers-love-laravel',
   ] },
   { id: 'go-deeper', title: 'Go deeper', courses: [
     'bang-for-buck', 'php-algorithms', 'ai-ml-php-developers', 'data-science-php-developers', 'claude-php-developers', 'agentic-ai-php-developers',
