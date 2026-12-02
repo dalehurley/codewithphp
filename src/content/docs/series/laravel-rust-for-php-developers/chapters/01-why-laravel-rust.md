@@ -6,9 +6,9 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-A teammate opens Harbour CRM’s contact feed from the North workspace. Ada and Zoe appear, in that order. Someone in the South workspace has added a contact too. That row belongs to another team and stays out of the response.
+A teammate opens the Harbour CRM contact feed. They work in North, a workspace that holds their team’s records. Ada and Zoe appear, in that order. The database also holds contacts for South, a different team with its own workspace.
 
-If you’ve written a Laravel feature test in PHP, you can probably picture the assertions. That’s our starting point for Rust. We’ll follow one request from the browser to the database, look at the decisions the two frameworks share and see where Rust asks you to be more explicit.
+If you’ve written a Laravel feature test in PHP, you already know how to check what this request should return. We’ll follow the request through Laravel Rust and use what you know about the feed to review two sample responses at the end.
 
 ## Follow one request
 
@@ -24,7 +24,7 @@ When a guest sends the same request with `Accept: application/json`, the app ret
 
 Laravel Rust is a web framework written in Rust that carries over Laravel’s conventions for routing, validation, database access and more. Laravel released its first beta on 1 December 2026 and committed to continued investment in Laravel PHP. A second implementation gives PHP developers a way into Rust with familiar problems and a community that knows how to solve them. [Laravel Rust announcement](https://laravel.com/blog/introducing-laravel-for-rust) · [Letter to the Laravel community](https://laravel.com/blog/a-letter-to-the-laravel-community)
 
-Think about what makes adding a feature in Laravel feel pleasant. Once there’s a place for the route, a way to validate the request and a way to test the response, you can spend more of your time deciding how the feature should work. The Rust framework makes similar decisions about where those pieces belong. The code you write inside them changes.
+Say you’re adding an edit form in Harbour CRM. You’ll need a route, rules for validating the form, a way to save the contact and a test that checks the result. Laravel gives you a place for each piece in either language. You bring the decisions about how the feature should behave.
 
 | What you already do in Laravel PHP | How you’ll do it in this course |
 | --- | --- |
@@ -37,7 +37,7 @@ Think about what makes adding a feature in Laravel feel pleasant. Once there’s
 
 ## Where Rust changes the work
 
-**The compiler asks for more detail.** In the next chapter the status route declares an `online` field with the type `bool`. You’ll try putting the string `"yes"` there and see the compiler catch it before you send a request. The compiler can check the types you give it. You still write the test that proves North’s contact feed contains only North’s contacts.
+**Rust checks types as it builds.** In Chapter 2 you’ll declare an `online` field as `bool`. Put the string `"yes"` there and the compiler stops the build. A contact from the wrong workspace can have perfectly valid field types. A feature test catches that mistake by checking which names the route returns.
 
 **You decide who owns a value.** A `String` can move into another part of the program, or that part can borrow the text. You’ll learn the difference using a contact name in Chapter 4. The same type returns in Chapter 8 when you build the contact form. [The Rust Book on ownership](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html)
 
@@ -49,22 +49,40 @@ If Harbour’s contact feed feels slow, start by measuring how long it takes to 
 
 In Laravel’s test of two read-only routes, Rust handled **1,774 successful requests per second** in its best error-free ten seconds. PHP handled **97** in its own best window. That’s where 18× comes from. In a separate test at a steady 50 requests per second, about 95% of requests in the reported samples finished within **93 ms in Rust** and **111 ms in PHP**. [Laravel’s benchmark](https://laravel.com/blog/laravel-rust-benchmark)
 
-To find out what Rust would do for Harbour, send the same requests to both versions with the same test data. Check that the responses agree, then compare how long they take. You’ll rehearse switching this feed between PHP and Rust in [Chapter 14](/series/laravel-rust-for-php-developers/chapters/14-rehearse-a-cutover/).
+To compare the Harbour feed in PHP and Rust, use the same requests and test data. Start by checking that both versions return the right contacts. That’s the check you’ll try below. You’ll plan how to switch the feed and return it to PHP in [Chapter 14](/series/laravel-rust-for-php-developers/chapters/14-rehearse-a-cutover/).
 
 ## Try it
 
-The Rust feed comes back faster, but North’s response includes a contact from South. What would you fix before comparing timings again?
+Compare two sample responses from Harbour’s contact feed. The goal is to decide whether the Rust version returns the right contacts before you compare its speed. Everything you need is on this page.
+
+Both responses are for the same signed-in member of **North**. Ada and Zoe belong to North. Sam belongs to **South**. The feed should return only the member’s own workspace, with names in alphabetical order. The examples show just the names.
+
+**Current PHP response**
+
+```json
+{"data":[{"name":"Ada"},{"name":"Zoe"}]}
+```
+
+**Rust response to review**
+
+```json
+{"data":[{"name":"Ada"},{"name":"Sam"},{"name":"Zoe"}]}
+```
+
+1. Read the names in the PHP response in order. That’s the list the North member should see.
+2. Compare the Rust list with it. Look for any extra or missing name, or a change in order.
+3. Decide **Pass** or **Needs a fix**. If it needs a fix, name the difference you’d flag in a code review.
 
 <details>
 <summary>Check your answer</summary>
 
-Fix the workspace filter. Run the test again and check that North returns Ada and Zoe and leaves South’s contact out. Once both versions return the same contacts, compare their response times.
+**Needs a fix.** The PHP response gives North **Ada, Zoe**. The Rust response gives North **Ada, Sam, Zoe**. Sam belongs to South, so the Rust query needs to filter by the signed-in member’s workspace. The corrected response should contain Ada and Zoe in that order. A feature test can check that list every time the route changes.
 
 </details>
 
 ## Next, run the app
 
-In Chapter 2 you’ll install the Laravel CLI, generate your own Harbour CRM project and write your first JSON route.
+You’ve just checked a response by reading it. In Chapter 2 you’ll install the Laravel CLI, generate your own Harbour CRM project and write a JSON route with a test that checks its response for you.
 
 [Continue to Chapter 2 · Quick start](/series/laravel-rust-for-php-developers/chapters/02-quick-start/)
 
