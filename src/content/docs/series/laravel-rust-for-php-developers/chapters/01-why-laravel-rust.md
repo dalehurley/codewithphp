@@ -43,37 +43,29 @@ Think about what makes adding a feature in Laravel feel pleasant. Once there’s
 
 **Waiting for I/O leaves room for other work.** Laravel Rust is built on Axum and Tokio. While a handler is waiting for an async database query, the runtime can run other ready work. The database still has to execute the query, so indexing and connection limits still matter. A Rust app also has a compilation step and a different package ecosystem. Those costs belong in the comparison. [Laravel Rust announcement](https://laravel.com/blog/introducing-laravel-for-rust#extreme-performance-and-async-to-the-core)
 
-## Read the performance claim with the workload in mind
+## What Laravel’s 18× benchmark measured
 
-Say the sales team complains that opening Contacts feels slow when everyone starts work. You’d measure latency, which is how long a request takes, and look at the slower end of the distribution. The 95th percentile, or p95, is a point at or below which about 95% of the measured requests finished. Throughput answers a separate question about how many requests the app can serve in a given time.
+If Harbour’s contact feed feels slow, start by measuring how long it takes to return a response. That’s **latency**. **Throughput** counts how many requests the app finishes each second.
 
-| Laravel Cloud test | Laravel PHP | Laravel Rust |
-| --- | ---: | ---: |
-| Best failure-free ten-second window in a read-only traffic ramp | 97 successful requests/s | 1,774 successful requests/s |
-| p95 at a steady 50 requests/s | 111 ms | 93 ms |
-| Median cold build phase | 27 s | 3 min 1 s |
+In Laravel’s test of two read-only routes, Rust handled **1,774 successful requests per second** in its best error-free ten seconds. PHP handled **97** in its own best window. That’s where 18× comes from. In a separate test at a steady 50 requests per second, about 95% of requests in the reported samples finished within **93 ms in Rust** and **111 ms in PHP**. [Laravel’s benchmark](https://laravel.com/blog/laravel-rust-benchmark)
 
-The headline 18× comes from the first row. The test used two read-only endpoints and a small MySQL dataset. At the same steady rate, both implementations served about 50 requests a second and the p95 values were 18 ms apart. If the team wants the Contacts page to open faster in the morning, the useful experiment is to run the same contact query against the same data and traffic in both implementations. Keep the existing response behaviour in the test, then compare timings. [Benchmark methodology and results](https://laravel.com/blog/laravel-rust-benchmark)
-
-The contact feed is a manageable place to learn. It reads data, so you can try it locally while PHP continues to own sign-in and writes. In [Chapter 14](/series/laravel-rust-for-php-developers/chapters/14-rehearse-a-cutover/) you’ll take that idea through a local release and rehearse sending requests back to PHP.
+To find out what Rust would do for Harbour, send the same requests to both versions with the same test data. Check that the responses agree, then compare how long they take. You’ll rehearse switching this feed between PHP and Rust in [Chapter 14](/series/laravel-rust-for-php-developers/chapters/14-rehearse-a-cutover/).
 
 ## Try it
 
-1. The Rust feed returns in half the time, and North’s response includes a contact from South. What needs to happen before you compare the two versions again?
-2. Your Laravel PHP billing dashboard meets its latency target. A billing integration needs upgrading this quarter. Someone points to the 18× headline and proposes rewriting the dashboard now. Which work comes first, and what evidence would make you reconsider?
+The Rust feed comes back faster, but North’s response includes a contact from South. What would you fix before comparing timings again?
 
 <details>
-<summary>Check your answers</summary>
+<summary>Check your answer</summary>
 
-1. Fix how the feed scopes the query and run the test with both workspaces again. Once the responses match, the speed comparison has a useful starting point.
-2. Upgrade the billing integration in PHP. Measure a concrete problem in your own app before trying Rust on it. If one turns up, compare the two implementations on an equivalent workload.
+Fix the workspace filter. Run the test again and check that North returns Ada and Zoe and leaves South’s contact out. Once both versions return the same contacts, compare their response times.
 
 </details>
 
 ## Next, run the app
 
-In the next lesson you’ll install Laravel’s CLI, generate your own Harbour CRM project and write the code for `/api/crm-status`. Once your route returns JSON, you’ll have an app you can build on throughout the course.
+In Chapter 2 you’ll install the Laravel CLI, generate your own Harbour CRM project and write your first JSON route.
 
 [Continue to Chapter 2 · Quick start](/series/laravel-rust-for-php-developers/chapters/02-quick-start/)
 
-[Browse chapter-01 on GitHub](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-01) · [Compare with chapter-02](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-01...chapter-02)
+[Chapter 1 reference on GitHub](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-01) · [Compare with Chapter 2](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-01...chapter-02)
