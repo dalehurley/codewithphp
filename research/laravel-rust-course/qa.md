@@ -12,7 +12,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 02 | Installs the new Laravel CLI and generates a project for the reader to build | Distinguishes the new CLI, the compiled app’s commands, Cargo and Vite | Official installer delivered Laravel CLI 0.3.0. The generated app was configured for SQLite and three starter migrations ran | Starter health and version returned 200. Saving the learner’s route triggered a restart and returned the expected JSON. Both tests passed | The string value reproduced E0308. Restoring the Boolean made both tests pass again | Seven files written or edited in the generated project matched the Chapter 2 GitHub reference byte for byte |
 | 03 | A Harbour follow-up list gives the four stages a purpose | Compares Eloquent’s backed enum and Composer’s two files with the Rust stage and Cargo | Complete learner-authored type and module edits match the tagged implementation and pass `cargo check --locked` | Public import works. The test checks all four labels and closed flags. Both Chapter 2 API tests still pass | Added OnHold, reproduced E0004, applied the worked answer, passed the expanded test and restored the four-stage version | GitHub tag identifies the original unit test. Chapter 4 picks up with an owned string |
 | 04 | Follow a padded contact name from the form to the saved value | Maps a PHP trim and PHP reference to Rust’s separate ownership and borrow rules | The complete type and module edits match the tagged implementation | Four inputs check reading, trimming and moving. Reproduced E0382 and restored the passing test | Reproduced E0502 in a side-by-side preview. A separate owned copy preserves the original. Reading before the trim also works when you only need the earlier value | Five tests pass across the course app. Chapter 5 moves from valid text to missing and invalid input |
-| 05 | Known and unknown stage requests have different outcomes | Optional, fallible and asynchronous behaviour distinguished | Version-matched Params extractor and FromStr | Unit test covers missing, valid and invalid values, HTTP test covers 200 and 404 | Import answer distinguishes blank from malformed | Parser and endpoint in chapter-05 |
+| 05 | A real URL lookup returns a stage or 404 | Maps PHP backed enums and feature tests to Rust’s Option, Result, FromStr and await | Complete parser, module and route edits compiled on Laravel Rust v0.1.3 | Four valid stages tested as parser inputs and HTTP requests. Unknown input returns 404. Revised tests caught all seven seeded faults | Reproduced the empty-cell failure, fixed it, then proved the test rejects a typo swallowed by the default | Nine tests pass. Chapter 6 takes await to the database |
 | 06 | Workspace and viewer defaults carry into auth | Forward-only migrations ordered by dependency | Nullable foreign key allows earlier user rows to survive | Workspace test and local forward migration run | Multiple-workspace answer puts role on membership | Two migrations in chapter-06 |
 | 07 | Two local roles and login path | Authentication, CSRF and editor access distinguished | Verified guard, input rules, login throttling, logout, demo seeder and history handling | Feature tests, browser editor sign-in and sign-out, and a read-only viewer screen | Viewer write is exercised in chapter 08 | Auth and dashboard in chapter-07 |
 | 08 | Contact CRUD and a viewer read path | Request validation and write permission are separate decisions | Scope comes from the authenticated user and API targets remain scoped | Database tests cover create, edit and delete plus 403, 404 and 422. Browser creation succeeded | Body-supplied workspace ID cannot choose ownership | CRUD in chapter-08 |
@@ -31,7 +31,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 02 | Leads from Chapter 1’s request to a project the reader generates, checks and changes in their own directory. |
 | 03 | Opens on the sales team’s follow-up list and carries the Chapter 2 Boolean type check into a business rule. |
 | 04 | Opens on the Laravel PHP trim the reader already knows and shows why the import preview needs two versions of the name. |
-| 05 | Motivates optional data and parse errors with the deal-stage route. |
+| 05 | Opens with two URL requests and reuses their parser for a CSV import preview. |
 | 06 | Defines a workspace before introducing the schema and role flag. |
 | 07 | Distinguishes signing in from deciding who may edit the workspace. |
 | 08 | Uses an email edit to connect identity, role and workspace scope. |
@@ -121,6 +121,41 @@ To replay the checks with the course Rust toolchain on PATH, run this from the s
 
 ```bash
 python3 research/laravel-rust-course/verify-chapter-04.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 5 before-and-after check
+
+The baseline is the previous draft at site commit `fd097f3` and its original parser and HTTP tests at CRM checkpoint `chapter-05` (`d369bb6`). I copied the CLI-generated Chapter 2 app, applied the printed Chapter 3 and 4 edits, then followed Chapter 5 on Rust 1.99.0 with Laravel Rust v0.1.3.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust code blocks in Build it and Verify it | 1 optional-input helper. The parser, route and tests were outlined in prose | 7 edits with the parser, module and route code, plus both tests |
+| Cases checked by each suite | 3 parser inputs and 2 HTTP requests | 7 parser inputs and 5 HTTP requests |
+| Seeded parser and HTTP faults detected | 4 out of 7 (57%) | 7 out of 7 (100%) |
+| CSV exercise | A question with a written answer | A test readers can run before and after a fix, with five inputs and a check that typos still fail |
+
+Both versions passed on the same unmodified implementation. Each trial changed one operation and ran the original and revised tests independently. The CSV exercise was checked separately.
+
+| Seeded fault | Original tests | Revised tests |
+| --- | --- | --- |
+| Missing input returns an error | Caught | Caught |
+| The parser accepts `ready` | Caught | Caught |
+| The parser reads `won` as `Lost` | Caught | Caught |
+| An unknown HTTP lookup returns 400 | Caught | Caught |
+| The parser rejects `qualified` | Missed | Caught |
+| The optional parser treats supplied empty text as absent | Missed | Caught |
+| The response marks `prospect` as closed | Missed | Caught |
+
+The printed CSV starter failed on `Some("")`. The worked answer passed all five input cases. Replacing error propagation with `unwrap_or(None)` then caused the typo assertion to fail. Restoring the worked answer gave nine passing Cargo tests. The site build and internal link checks passed. Chromium checks at 390px and 1280px verified the lesson, the answer disclosure and the Chapter 6 link.
+
+These results measure reproducibility and test coverage. Comprehension would require a learner study.
+
+To replay the checks from the site checkout, put the course Rust toolchain on PATH and run this command with your Chapter 2 project and the CRM reference checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-05.py \
   --project /path/to/your/chapter-2/laravel-rust-crm \
   --reference /path/to/reference/laravel-rust-crm
 ```
