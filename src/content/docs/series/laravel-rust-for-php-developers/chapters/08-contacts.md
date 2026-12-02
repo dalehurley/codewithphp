@@ -4,6 +4,12 @@ description: "Create, read, update and delete contacts with typed inputs and wor
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+Harbour CRM can sign people in and identify their role. Give the sales team something to work with by adding a shared contact list. When an editor corrects a contact’s email address, the app needs to find that contact in the editor’s own workspace.
+
+You’ll combine the contact-name type from Chapter 4 with a typed form, a scoped database query and the editor permission from Chapter 7. Viewers will be able to read the list while editors can make changes.
+
 ## What you’ll build
 
 Add the first real CRM resource. An editor can create, update and delete a contact. A viewer can read their workspace’s contacts.

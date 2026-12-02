@@ -4,6 +4,12 @@ description: "Use forward-only migrations and typed models to store a user’s H
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+So far, Harbour CRM has a status route and some small Rust types. A team CRM also needs to know which team it is serving. A workspace represents one team’s data, and each user in this course belongs to at most one workspace.
+
+You’ll make that relationship part of the database and distinguish people who can edit records from those who can only view them. That gives the sign-in and permissions chapter something concrete to check.
+
 ## What you’ll build
 
 Persist workspaces and assign a user to one workspace with an explicit editor flag. Chapter 07 adds the session and checks those fields on requests.

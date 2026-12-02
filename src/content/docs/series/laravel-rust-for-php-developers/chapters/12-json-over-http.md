@@ -4,6 +4,12 @@ description: "Shape a paginated response and reuse the existing Laravel Rust ses
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+The Contacts page already shows the right people to a signed-in teammate. Sometimes the same app needs those records as structured data instead of a rendered page. A JSON feed needs to say which fields it exposes, how it orders them and how a caller moves to the next page.
+
+You’ll reuse the workspace and session checks from the CRM and return a deliberately shaped JSON response. This is the read-only route we looked at in Chapter 1.
+
 ## What you’ll build
 
 Open `/crm/contacts.json?page=1` while signed in. The feed exposes the current workspace’s contacts and pagination metadata with a deliberate field list.

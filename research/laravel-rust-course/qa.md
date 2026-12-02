@@ -2,13 +2,13 @@
 
 ## Review scope
 
-Each chapter was reviewed against its six sections, the launch or version-matched research, and the accompanying code checkpoint. The code checks used macOS arm64, Rust 1.99.0, Node 24 and SQLite. Lesson pages and exercises use fictional CRM data.
+Each chapter opening was reviewed against the previous lesson and its own outcome. The remaining sections were reviewed against the launch or version-matched research and the accompanying code checkpoint. The code checks used macOS arm64, Rust 1.99.0, Node 24 and SQLite. Lesson pages and exercises use fictional CRM data.
 
 ## Section-by-section review
 
 | Chapter | What you’ll build | From Laravel PHP | Build it | Verify it | Try it | Checkpoint |
 | --- | --- | --- | --- | --- | --- | --- |
-| 01 | One-page decision record names a contact-feed pilot and connects chapters 02, 12 and 14 | Launch date, author and continued investment in PHP verified against Laravel. Ownership matches the Rust Book | Peak throughput, steady-load p95 and cold build phase checked against the benchmark. The worked example uses fictional metrics and the feed's 20-contact page size | The learner checks reproducibility, response parity, workspace isolation and fallback. The worked isolation failure blocks rollout despite passing timings | Billing scenario has a reason to stay in PHP and specifies when to revisit the decision | Verified GitHub tags and the pinned starter's API test. Chapter 02 continues with a typed status route |
+| 01 | Learning goals introduce Laravel Rust, transferable skills and benchmark literacy | Launch date and continued investment in PHP verified against Laravel. Ownership matches the Rust Book | The contact-feed example connects equivalent request behaviour with peak throughput, steady-load latency and build phase | A faster response still fails the workspace-isolation check if it includes another team’s contact | The billing example asks when it makes sense to stay with Laravel PHP | Verified GitHub tags and the pinned starter's API test. Chapter 02 continues with a typed status route |
 | 02 | First route is reachable before Rust 101 | Cargo and application CLI have distinct jobs | Clone, SQLite key, migrations, assets and route are in learner order | Status route test and local release health check | Wrong Boolean type reproduced as E0308 | Status route and test in chapter-02 |
 | 03 | Pipeline enum reused in chapter 10 | Struct, enum and module explanations match Rust language behaviour | Public re-export, four stages and exhaustive mapping checked | Stage-name and terminal-state test | New unhandled enum case reproduced as E0004 | Enum introduced in chapter-03 |
 | 04 | Contact-name wrapper reused in chapter 08 | Owned, shared and exclusive access each have an example | Constructor, slice borrowing, trim and consuming method match source | Unit test reads, mutates and moves the value | Simultaneous immutable and mutable use reproduced as E0502 | Wrapper introduced in chapter-04 |
@@ -22,6 +22,25 @@ Each chapter was reviewed against its six sections, the launch or version-matche
 | 12 | Feed reuses the CRM session | Summary DTO has a distinct response purpose | Scoped, sorted pagination and explicit fields in current implementation | Feature test covers guest 401, output shape and isolation. Browser feed showed both fixture rows | Stateless guard extension needs a separate credential design | Feed in chapter-12 |
 | 13 | Editor queues a real export and sees the completed snapshot | Compiled job discovery and independent worker explained | One workspace snapshot, a bounded query and private download | Fake, direct job tests and real SQLite worker. Browser downloaded the completed export | Large dataset answer describes chunking and private storage | Queue and worker lab in chapter-13 |
 | 14 | Local release and cutover rehearsal resolve chapter 01 | Compiled target, asset and process requirements stated | Initial release, fixture reconciliation and PHP fallback ordered | Release health was 200. Actual worker output matched both PHP fixture contacts. Changed fixture returned exit 1 | Forward migration answer protects existing readers during rollback | Release exercise in chapter-14 and a link back to start |
+
+## Introduction review
+
+| Chapter | Opening check |
+| --- | --- |
+| 01 | Defines the framework and PHP context before the CRM example. Introduces the app and the reader’s path through it. |
+| 02 | Moves from the first chapter’s request example to a local route and a known working setup. |
+| 03 | Connects the status response to the need for a fixed set of deal states. |
+| 04 | Contrasts a copyable deal stage with the text used by the contact feature. |
+| 05 | Motivates optional data and parse errors with the deal-stage route. |
+| 06 | Defines a workspace before introducing the schema and role flag. |
+| 07 | Distinguishes signing in from deciding who may edit the workspace. |
+| 08 | Uses an email edit to connect identity, role and workspace scope. |
+| 09 | Accounts for existing contacts and optional company assignments. |
+| 10 | Connects the earlier enum to the visible pipeline and AUD amounts. |
+| 11 | Distinguishes a due date from a completion time before adding tasks. |
+| 12 | Connects the Contacts page to a predictable JSON response and Chapter 1. |
+| 13 | Connects a paginated feed to the reason for a background file export. |
+| 14 | Starts with the completed app and sets up the local cutover rehearsal. |
 
 ## Executable and delivery evidence
 

@@ -4,6 +4,12 @@ description: "Add tenant-scoped companies and safely attach a contact to an opti
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+A list of people is a good start, but the team also needs to know where they work. Some contacts will have a company, others won’t, and the database already contains contacts from the previous chapter.
+
+You’ll add companies and let an editor assign or clear a contact’s company. The company selector will show options from the current workspace, and the server will check the selected company when the form is submitted.
+
 ## What you’ll build
 
 Create companies and connect contacts to them. An existing contact with no company remains valid.

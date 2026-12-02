@@ -4,6 +4,12 @@ description: "Use owned Strings, shared borrows and mutable references to work w
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+The deal stages you just wrote are small values Rust can copy. A contact’s name is a different kind of value. Its text is stored in a `String`, and the program needs to decide who owns that string and who can borrow it. Imagine showing the name in a list, cleaning up the whitespace a user entered and then saving the cleaned value.
+
+You’ll use those everyday operations to see how moving, borrowing and editing a value work in Rust. The contact form will reuse this type in Chapter 8.
+
 ## What you’ll build
 
 Turn an owned string into a contact name, read it, trim it and hand ownership back to the caller. Chapter 08 uses the same type when it saves a contact.

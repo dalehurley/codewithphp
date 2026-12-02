@@ -4,9 +4,15 @@ description: "Validate a local release and compare synthetic PHP and Rust export
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+Harbour CRM now has a contact feed and a worker that can produce exports. A local release gives you a way to check how those pieces fit together when the app runs as a compiled binary. Imagine you already have a Laravel PHP app and want to try serving one read-only endpoint from Rust.
+
+You’ll compare sample data, decide which behaviour must match and rehearse how to fall back to PHP. The exercises use local fixtures so you can practise the handover without moving live traffic.
+
 ## What you’ll build
 
-Run the release binary locally and rehearse moving the read-only contact feed from a Laravel PHP app. Return to the acceptance criteria and rollback boundary you chose in chapter 01.
+Run the release binary locally and rehearse moving the read-only contact feed from a Laravel PHP app. Use the contact-feed example from Chapter 1 to decide what must match and when to return traffic to PHP.
 
 ## From Laravel PHP
 

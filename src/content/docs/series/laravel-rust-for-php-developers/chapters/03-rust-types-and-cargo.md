@@ -4,6 +4,12 @@ description: "Translate PHP enums and typed data into Rust structs, modules and 
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+Your first route returned a struct with a name and a Boolean. Harbour CRM will also need to represent choices, such as whether a deal is a prospect, qualified, won or lost. If you’ve used a backed enum in an Eloquent model, you already know why a fixed set of states helps.
+
+You’ll turn those four states into a reusable Rust type and make it available to the rest of the app. The pipeline stays small enough to test on its own before you store deals in the database.
+
 ## What you’ll build
 
 Keep the status route and add a small model of the deal pipeline. It will later be used in the database and React board.

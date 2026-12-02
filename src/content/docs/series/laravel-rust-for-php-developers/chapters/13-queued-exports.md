@@ -4,6 +4,12 @@ description: "Dispatch a workspace-scoped export, run a real SQLite worker and d
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+The contact feed returns one page at a time. An editor who needs a file of contacts can ask the app to prepare an export. A queue lets the request return promptly while a worker assembles the file and saves it for download.
+
+You’ll reuse the contact fields from Chapter 12, follow one job through the local queue and check that the download contains the current workspace’s completed export.
+
 ## What you’ll build
 
 Add a button that queues a workspace’s contacts for JSON export. Refresh Contacts after the worker runs to download the latest completed snapshot.

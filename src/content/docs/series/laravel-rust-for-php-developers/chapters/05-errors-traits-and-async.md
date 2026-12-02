@@ -4,6 +4,12 @@ description: "Model optional and invalid data explicitly, implement FromStr and 
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+The deal enum can represent four valid states, but a URL can contain any text. If someone asks Harbour CRM about a stage it has never heard of, the handler needs to recognise the bad input and respond appropriately. There’s also a difference between leaving an optional field out and entering an invalid value.
+
+You’ll express those cases with Rust’s `Option` and `Result`, then connect the parser to a route. This gives you a small example of handling errors inside an async Laravel Rust handler before the app starts querying the database.
+
 ## What you’ll build
 
 Expose the meaning of a deal stage at `GET /api/deal-stages/{stage}`. A known stage returns JSON and an unknown stage returns 404.

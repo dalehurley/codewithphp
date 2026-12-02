@@ -4,6 +4,12 @@ description: "Run the pinned Laravel Rust starter with SQLite and build a typed 
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+Chapter 1 looked at a familiar Laravel request in a new language. Now you’ll run one yourself. We’ll start from Harbour CRM’s pinned starter, set up its local SQLite database and add a small endpoint that answers with the app’s name and status.
+
+Think of it like the first route you add to a fresh Laravel PHP app. Once it responds, you have a known working setup. That gives you somewhere to try the Rust language examples in the next chapter.
+
 ## What you’ll build
 
 Start the skeleton locally and add `GET /api/crm-status`. You will have a working route before learning the ownership and type rules behind it.

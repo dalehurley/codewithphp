@@ -4,6 +4,12 @@ description: "Persist the Rust deal stage enum and use it in an Inertia sales pi
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+The CRM can tell you who a contact is and which company they work for. The sales team also needs somewhere to track the work of winning a deal. In Chapter 3 you defined four stages in Rust. Now those stages will drive what the team sees on the board.
+
+You’ll store deals in the workspace, display values in Australian dollars and give editors a way to move a deal through the pipeline.
+
 ## What you’ll build
 
 Create a deal in Prospect and move it between the four pipeline stages from chapter 03. Store amounts as integer AUD cents.

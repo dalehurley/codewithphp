@@ -4,6 +4,12 @@ description: "Schedule workspace tasks by calendar date and implement a repeatab
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+A sales pipeline shows where a deal stands. The team also needs to remember what to do next and when, whether that’s calling a contact or sending a quote. A due date describes a day on the calendar. Completing a task records a particular instant.
+
+You’ll put both kinds of time into the model and build a task list. You’ll also check what happens if an editor sends the completion request twice.
+
 ## What you’ll build
 
 Create follow-up tasks, order them by due date and mark them complete. A repeated completion preserves the first completion time.

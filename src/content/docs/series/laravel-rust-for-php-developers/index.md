@@ -11,7 +11,7 @@ You’ll run the app early, then learn the Rust you’ll need to build the CRM. 
 
 ## How to follow along
 
-Read in order and work from the previous chapter’s tag. Each lesson maps a familiar Laravel PHP concept to Rust, walks through the change, shows you how to verify it and gives you an exercise with an answer. The companion repository uses one commit and tag per chapter. You can fork it or work on your own local branch.
+Read in order and work from the previous chapter’s tag. Each introduction explains where the feature fits in Harbour CRM and what you need from the previous lesson. The lesson then connects a familiar Laravel PHP concept to Rust and walks you through an example, a check and an exercise. The companion repository uses one commit and tag per chapter. You can fork it or work on your own local branch.
 
 - [Companion repository and setup](https://github.com/dalehurley/laravel-rust-crm)
 - [Chapter tags](https://github.com/dalehurley/laravel-rust-crm/tags)

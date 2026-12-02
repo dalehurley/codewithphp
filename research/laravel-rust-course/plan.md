@@ -4,11 +4,11 @@
 
 Learners already understand HTTP, Laravel PHP routing, Eloquent and SQL. They will build Harbour CRM, a team-based app with a closed sign-in flow, contacts, companies, deals, tasks, a session-authenticated JSON feed and a background contact export. The Laravel 12 CRM series supplies the sequence and domain. Each part carries forward the same project and vocabulary.
 
-Each lesson goes through **What you’ll build** (outcome and starting state), **From Laravel PHP** (transferable concept and Rust-specific boundary), **Build it** (ordered implementation with checkpoint source), **Verify it** (commands and observable evidence), **Try it** (independent exercise with an answer), and **Checkpoint** (tag, diff and the next lesson). Review each section against its outcome, the pinned source, the previous checkpoint and the executable evidence before mirroring it to Pages.
+Each chapter opens by showing where the learner is in Harbour CRM and why the next idea or feature matters. The following sections cover the outcome, what carries over from Laravel PHP, guided work or a worked example, verification, an exercise and the GitHub checkpoint. Review the opening and each section against the pinned project and surrounding lessons before mirroring it to Pages.
 
 | Chapter | Outcome | Build sequence | Acceptance evidence |
 | --- | --- | --- | --- |
-| 01 · Why Laravel Rust? | Write a decision record for one reversible pilot | Map familiar Laravel concepts, compare peak and steady benchmarks, scope the contact feed and fill in the six-field record | Another developer can repeat the comparison, test the contract and explain both the go and no-go decisions |
+| 01 · Why Laravel Rust? | Explain what Laravel Rust offers a Laravel PHP developer | Introduce Harbour CRM, map familiar concepts and work through a read-only contact-feed example | Explain throughput versus request latency and why a faster response still has to match the expected behaviour |
 | 02 · Quick start | Run Laravel Rust and reach a new route | Pin the toolchain, build assets, set up SQLite, add a typed API response | Server health, CRM status and HTTP feature test |
 | 03 · Rust types and Cargo | Model a deal stage | Add a module, use a struct and enum, match variants | Unit tests and exhaustive matching exercise |
 | 04 · Ownership and borrowing | Display contact data without consuming it | Move an owned value, borrow a string, mutate through an exclusive reference | Unit tests and compiler diagnostic exercise |

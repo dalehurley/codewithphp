@@ -4,6 +4,12 @@ description: "Use Laravel Rust session authentication, Inertia and workspace per
 series: "laravel-rust-for-php-developers"
 ---
 
+## Introduction
+
+The database now knows which workspace a user belongs to and whether they can edit. The app still needs to identify the person making each request. Signing in answers who they are. Checking their role answers whether they can change this workspace’s records.
+
+You’ll connect those two steps and use local demo accounts to see what an editor and a viewer can do. The Contacts page in the next chapter will use those same checks.
+
 ## What you’ll build
 
 Add a login and an authenticated workspace dashboard. Seed two local accounts so you can see how the editor and viewer experiences differ.
