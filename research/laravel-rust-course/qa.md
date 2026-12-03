@@ -1,0 +1,205 @@
+# Laravel Rust course QA
+
+## Review scope
+
+Each chapter opening was reviewed against the previous lesson and its own outcome. The remaining sections were reviewed against the launch or version-matched research and the accompanying code checkpoint. The code checks used macOS arm64, Rust 1.99.0, Node 24 and SQLite. Lesson pages and exercises use fictional CRM data.
+
+## Section-by-section review
+
+| Chapter | What you’ll build | From Laravel PHP | Build it | Verify it | Try it | Checkpoint |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | The North workspace’s contact feed gives the learner a starting point and introduces the response review | Launch date and continued investment in PHP verified against Laravel. Ownership matches the Rust Book | The benchmark separates peak throughput from response time at a steady request rate | The tagged contact-feed test confirms the fixture order, guest response and workspace isolation | Two short JSON samples and a workspace rule support three steps ending with Pass or Needs a fix. The worked answer identifies the extra South contact and gives the expected order | The learner moves from checking a sample on the page to testing their own route in Chapter 2 |
+| 02 | Installs the new Laravel CLI and generates a project for the reader to build | Distinguishes the new CLI, the compiled app’s commands, Cargo and Vite | Official installer delivered Laravel CLI 0.3.0. The generated app was configured for SQLite and three starter migrations ran | Starter health and version returned 200. Saving the learner’s route triggered a restart and returned the expected JSON. Both tests passed | The string value reproduced E0308. Restoring the Boolean made both tests pass again | Seven files written or edited in the generated project matched the Chapter 2 GitHub reference byte for byte |
+| 03 | A Harbour follow-up list gives the four stages a purpose | Compares Eloquent’s backed enum and Composer’s two files with the Rust stage and Cargo | Complete learner-authored type and module edits match the tagged implementation and pass `cargo check --locked` | Public import works. The test checks all four labels and closed flags. Both Chapter 2 API tests still pass | Added OnHold, reproduced E0004, applied the worked answer, passed the expanded test and restored the four-stage version | GitHub tag identifies the original unit test. Chapter 4 picks up with an owned string |
+| 04 | Follow a padded contact name from the form to the saved value | Maps a PHP trim and PHP reference to Rust’s separate ownership and borrow rules | The complete type and module edits match the tagged implementation | Four inputs check reading, trimming and moving. Reproduced E0382 and restored the passing test | Reproduced E0502 in a side-by-side preview. A separate owned copy preserves the original. Reading before the trim also works when you only need the earlier value | Five tests pass across the course app. Chapter 5 moves from valid text to missing and invalid input |
+| 05 | A real URL lookup returns a stage or 404 | Maps PHP backed enums and feature tests to Rust’s Option, Result, FromStr and await | Complete parser, module and route edits compiled on Laravel Rust v0.1.3 | Four valid stages tested as parser inputs and HTTP requests. Unknown input returns 404. Revised tests caught all seven seeded faults | Reproduced the empty-cell failure, fixed it, then proved the test rejects a typo swallowed by the default | Nine tests pass. Chapter 6 takes await to the database |
+| 06 | Ada’s account must survive adding a workspace link | Compares Artisan and the Laravel CLI and explains the nullable link and edit flag | Two migrations and three model edits match the tagged implementation | Ada kept her ID, a NULL workspace and edit flag 0. Running migrate twice added only two entries. Revised tests caught all four seeded faults | Retirement test failed with the workspace still linked, then passed after deleting it. A cascade that removes the user is caught | Twelve Cargo tests pass. Chapter 7 uses workspace and edit fields at sign-in |
+| 07 | Two local roles and login path | Authentication, CSRF and editor access distinguished | Verified guard, input rules, login throttling, logout, demo seeder and history handling | Feature tests, browser editor sign-in and sign-out, and a read-only viewer screen | Viewer write is exercised in chapter 08 | Auth and dashboard in chapter-07 |
+| 08 | Contact CRUD and a viewer read path | Request validation and write permission are separate decisions | Scope comes from the authenticated user and API targets remain scoped | Database tests cover create, edit and delete plus 403, 404 and 422. Browser creation succeeded | Body-supplied workspace ID cannot choose ownership | CRUD in chapter-08 |
+| 09 | Contacts can be assigned to a company or left unassigned | Foreign key and explicit workspace query cover different invariants | Separate migrations and optional company input match the tagged update | Browser review found a missing field on update. Fixed it, added regression checks for assigning, clearing and cross-workspace refusal, and confirmed assignment and clearing across real reloads | Foreign key exercise states the required tenant check | Revised chapter-09 contains the fix and its tests |
+| 10 | Four stages and integer AUD amounts | Serde, framework enum derive and database string representation checked | New deals start in Prospect and the server parses enum inputs | Persistence test covers Won, unknown stage and negative amount | Terminal-state answer explains conditional write under concurrency | Typed pipeline in chapter-10 |
+| 11 | Calendar date and completion time are separate fields | Civil date example preserves the business date | Completion checks tenant and updates only incomplete rows | Test orders by due date and repeats completion without changing the timestamp | Timezone answer keeps calendar dates out of instant conversion | Tasks and completion in chapter-11 |
+| 12 | Feed reuses the CRM session | Summary DTO has a distinct response purpose | Scoped, sorted pagination and explicit fields in current implementation | Feature test covers guest 401, output shape and isolation. Browser feed showed both fixture rows | Stateless guard extension needs a separate credential design | Feed in chapter-12 |
+| 13 | Editor queues a real export and sees the completed snapshot | Compiled job discovery and independent worker explained | One workspace snapshot, a bounded query and private download | Fake, direct job tests and real SQLite worker. Browser downloaded the completed export | Large dataset answer describes chunking and private storage | Queue and worker lab in chapter-13 |
+| 14 | Local release and cutover rehearsal resolve chapter 01 | Compiled target, asset and process requirements stated | Initial release, fixture reconciliation and PHP fallback ordered | Release health was 200. Actual worker output matched both PHP fixture contacts. Changed fixture returned exit 1 | Forward migration answer protects existing readers during rollback | Release exercise in chapter-14 and a link back to start |
+
+## Introduction review
+
+| Chapter | Opening check |
+| --- | --- |
+| 01 | Opens on the North workspace’s contact feed, then explains how the learner’s Laravel experience applies to it. |
+| 02 | Leads from Chapter 1’s request to a project the reader generates, checks and changes in their own directory. |
+| 03 | Opens on the sales team’s follow-up list and carries the Chapter 2 Boolean type check into a business rule. |
+| 04 | Opens on the Laravel PHP trim the reader already knows and shows why the import preview needs two versions of the name. |
+| 05 | Opens with two URL requests and reuses their parser for a CSV import preview. |
+| 06 | Starts with an existing user to explain why the workspace link starts empty and editing needs an explicit grant. |
+| 07 | Distinguishes signing in from deciding who may edit the workspace. |
+| 08 | Uses an email edit to connect identity, role and workspace scope. |
+| 09 | Accounts for existing contacts and optional company assignments. |
+| 10 | Connects the earlier enum to the visible pipeline and AUD amounts. |
+| 11 | Distinguishes a due date from a completion time before adding tasks. |
+| 12 | Connects the Contacts page to a predictable JSON response and Chapter 1. |
+| 13 | Connects a paginated feed to the reason for a background file export. |
+| 14 | Starts with the completed app and sets up the local cutover rehearsal. |
+
+## Chapter 2 follow-along check
+
+I installed Laravel CLI 0.3.0 from Laravel’s published installer into an isolated directory on macOS arm64. The machine also had the older Laravel Installer 5.31.1. Checking `laravel --version` distinguished the two. The course run used Rust 1.99.0, Node 24.18.0 and npm 12.0.1.
+
+`laravel new laravel-rust-crm --rust` generated the app, frontend dependencies and its environment. I applied the chapter’s SQLite configuration and verified the generated app key was preserved. `laravel migrate` ran three migrations. `laravel dev` started the web app, queue worker and Vite.
+
+| Check | Observed result |
+| --- | --- |
+| Starter before route edits | The home page, `/up` and `/api/version` returned 200. The version response was `{"laravel":"0.1.3"}`. |
+| Learner’s route | `/api/crm-status` went from 404 to 200 after saving the edits. The development watcher restarted the app and the endpoint returned `{"application":"Harbour CRM","online":true}`. |
+| Code comparison | Seven locally written or edited files matched `chapter-02` at `dc0f0bb518b6277ba2c5c3c717274dd30e592059`, including the route, test and SQLite configuration. |
+| API suite and compiler exercise | Both tests passed against the in-memory test configuration. Setting the Boolean to a string produced `E0308`. Both tests passed again after restoring the Boolean. |
+
+A prior npm audit of the reference starter recorded high-severity advisories in the `vgpu` dependency chain.
+
+## Chapter 3 before-and-after check
+
+The baseline is the previous Chapter 3 draft at site commit `55532f8` and its original unit test at CRM checkpoint `chapter-03` (`d559c1b`). For the follow-along run, I copied a completed Chapter 2 app generated with Laravel CLI 0.3.0 into a temporary directory, then applied the printed Chapter 3 instructions. The run used Rust 1.99.0 on macOS arm64.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust code blocks in Build it and Verify it | 1 enum declaration, with methods, module wiring and test left to the reader | 4 blocks covering the type and both methods, both module edits, and the complete test |
+| Deliberate stage-rule regressions detected | 4 out of 8 (50%) | 8 out of 8 (100%) |
+| What a reader can reproduce in the OnHold exercise | Add the variant and build. The explanation names the affected method | Reproduce E0004, apply the exact fix, check the new case and restore the original four cases |
+
+For the regression comparison, each trial changed either a stage’s label or its closed flag in the same implementation. Both suites passed before any changes. Each trial ran both suites separately and counted a failing assertion as catching the change.
+
+| Stage | Original test caught | Walkthrough test caught |
+| --- | --- | --- |
+| Prospect | Wrong closed flag | Wrong label and wrong closed flag |
+| Qualified | Wrong label | Wrong label and wrong closed flag |
+| Won | Wrong closed flag | Wrong label and wrong closed flag |
+| Lost | Wrong closed flag | Wrong label and wrong closed flag |
+
+The follow-along began with two passing API tests. The printed module edits passed `cargo check --locked`, and the new stage test and both API tests passed. Adding only `OnHold` reproduced `error[E0004]` at the `match` in `as_str`. Applying the worked answer made the five-case test pass. Removing the exercise edits returned the project to the four-stage version with three passing tests.
+
+Chromium checks at 390px and 1280px rendered all seven sections, the stage table and the code. The answer opened on click and the Chapter 4 link loaded. The Astro build and internal link checks also passed.
+
+These measurements establish the coverage and reproducibility of the examples. A learner study would be needed to measure comprehension or completion time.
+
+To reproduce the code checks with the course Rust toolchain on PATH, run this from the site checkout with your completed Chapter 2 project and the CRM reference repository.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-03.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 4 before-and-after check
+
+The baseline is the previous Chapter 4 draft at site commit `747550f` and its original unit test in CRM checkpoint `chapter-04` (`03766b1`). I copied the CLI-generated Chapter 2 app, applied the printed Chapter 3 edits, then followed the new Chapter 4 instructions. The run used Rust 1.99.0 on macOS arm64.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust code blocks in Build it and Verify it | One fragment with two methods. The rest of the type, module wiring and test were described in prose | Three blocks with the complete type, module edits and a public integration test |
+| Inputs exercised by the normalisation test | One name with spaces at the edges | Four inputs covering edge spaces, an already-clean name, tabs and newlines, and repeated internal spaces |
+| Seeded normalisation errors detected | 3 out of 5 (60%) | 5 out of 5 (100%) |
+| Borrowing exercise | A one-line prompt asks why a borrow fails | A copyable test reproduces the compiler error, and a one-line fix lets both original and cleaned values be read after trimming |
+
+Both test versions passed on the same unmodified implementation. Each trial then changed one operation and ran both tests independently.
+
+| Seeded error | Original test | Revised test |
+| --- | --- | --- |
+| Construction trims before the original is read | Caught | Caught |
+| Reading hides untrimmed text | Caught | Caught |
+| Trimming leaves trailing whitespace | Caught | Caught |
+| Trimming removes spaces and leaves tabs and newlines | Missed | Caught |
+| Trimming collapses repeated spaces inside the name | Missed | Caught |
+
+The extra read after `into_string()` reproduced E0382. The import preview reproduced E0502 while holding a borrowed view across the trim. Keeping an owned original allowed both assertions after the trim. Moving the borrow’s last use before the trim also compiled and passed. The final working app passed two contact-name tests, one deal-stage test and both API tests.
+
+Chromium checks at 390px and 1280px verified the three exercise steps, the collapsible answer and the Chapter 5 link. The Astro build and internal link checks also passed.
+
+These results measure the code and the steps readers can reproduce. Measuring comprehension would require a learner study.
+
+To replay the checks with the course Rust toolchain on PATH, run this from the site checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-04.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 5 before-and-after check
+
+The baseline is the previous draft at site commit `fd097f3` and its original parser and HTTP tests at CRM checkpoint `chapter-05` (`d369bb6`). I copied the CLI-generated Chapter 2 app, applied the printed Chapter 3 and 4 edits, then followed Chapter 5 on Rust 1.99.0 with Laravel Rust v0.1.3.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust code blocks in Build it and Verify it | 1 optional-input helper. The parser, route and tests were outlined in prose | 7 edits with the parser, module and route code, plus both tests |
+| Cases checked by each suite | 3 parser inputs and 2 HTTP requests | 7 parser inputs and 5 HTTP requests |
+| Seeded parser and HTTP faults detected | 4 out of 7 (57%) | 7 out of 7 (100%) |
+| CSV exercise | A question with a written answer | A test readers can run before and after a fix, with five inputs and a check that typos still fail |
+
+Both versions passed on the same unmodified implementation. Each trial changed one operation and ran the original and revised tests independently. The CSV exercise was checked separately.
+
+| Seeded fault | Original tests | Revised tests |
+| --- | --- | --- |
+| Missing input returns an error | Caught | Caught |
+| The parser accepts `ready` | Caught | Caught |
+| The parser reads `won` as `Lost` | Caught | Caught |
+| An unknown HTTP lookup returns 400 | Caught | Caught |
+| The parser rejects `qualified` | Missed | Caught |
+| The optional parser treats supplied empty text as absent | Missed | Caught |
+| The response marks `prospect` as closed | Missed | Caught |
+
+The printed CSV starter failed on `Some("")`. The worked answer passed all five input cases. Replacing error propagation with `unwrap_or(None)` then caused the typo assertion to fail. Restoring the worked answer gave nine passing Cargo tests. The site build and internal link checks passed. Chromium checks at 390px and 1280px verified the lesson, the answer disclosure and the Chapter 6 link.
+
+These results measure reproducibility and test coverage. Comprehension would require a learner study.
+
+To replay the checks from the site checkout, put the course Rust toolchain on PATH and run this command with your Chapter 2 project and the CRM reference checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-05.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 6 before-and-after check
+
+The baseline is the previous Chapter 6 draft at site commit `b7e81dd` and its original test at CRM checkpoint `chapter-06` (`e25f2d3`). I rebuilt the course app from the CLI-generated Chapter 2 app and the printed edits through Chapter 5, then followed Chapter 6 with Laravel CLI 0.3.0, Laravel Rust v0.1.3 and Rust 1.99.0. The rehearsal used a separate on-disk SQLite file. The model and retirement tests used the course’s isolated test database.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust code blocks in Build it and Verify it | One schema-builder fragment | Six edits covering two migrations, the models and the tests |
+| Existing-account upgrade | Suggested running the migrations on an existing or clean database | Inserts Ada before either migration exists, compares the same account after the upgrade, then repeats the command |
+| Workspace tests readers write and run | One assignment and default test at the checkpoint | Three runnable tests for membership and roles, invalid data and user survival after workspace deletion |
+| Seeded schema faults detected | 1 out of 4 (25%) | 4 out of 4 (100%) |
+
+Ada kept the same ID and email after the upgrade. Her `workspace_id` was `NULL` and her `can_edit` was `0`. The migration history gained exactly two entries. Re-running the command left the row and migration history unchanged.
+
+Both test suites passed on the unmodified migrations. For each trial, I changed one schema rule, rebuilt the app and ran the original test and the three revised tests separately.
+
+| Seeded schema fault | Original test | Revised tests |
+| --- | --- | --- |
+| Editing defaults to true | Caught | Caught |
+| Duplicate workspace names allowed | Missed | Caught |
+| Membership can point to a missing workspace | Missed | Caught |
+| Deleting a workspace also deletes its users | Missed | Caught |
+
+The printed retirement test failed with the user still linked to North. Adding the worked delete call made the test pass. All 12 Cargo tests then passed. The site build and internal-link checks passed. Chromium checks at 390px and 1280px verified the exercise, answer disclosure and Chapter 7 link.
+
+The measurements cover the walkthrough and its tests. Measuring learner comprehension would require a learner study.
+
+With the course Rust toolchain, Laravel CLI and `sqlite3` on PATH, replay the checks from the site checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-06.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Executable and delivery evidence
+
+- [Introduction research and before-and-after measurements](introduction-review.md)
+
+- Checked formatting, Rust tests, TypeScript and frontend builds in a separate checkout at every course tag. The last checkpoint has 18 passing Rust tests.
+- Built the Code with PHP site and checked all 14 generated chapter routes for six section headings, their GitHub tag and the next chapter link. The course index links to every chapter.
+- Read back the 14 private lesson Pages and checked their headings, exercises and checkpoint links. Added navigation between the lessons.
+- Used a local release with two synthetic contact rows to exercise the Contacts page, authenticated feed and SQLite worker. The downloaded file is the same export used in the migration rehearsal.
+- Checked the Remotion intro in Studio at one frame per scene. The narration is a 38.32-second ElevenLabs v4 take using Sophia's Australian education voice. The video deliverable is an editable Studio preview.
