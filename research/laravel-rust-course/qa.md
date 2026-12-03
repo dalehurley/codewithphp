@@ -13,7 +13,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 03 | A Harbour follow-up list gives the four stages a purpose | Compares Eloquent’s backed enum and Composer’s two files with the Rust stage and Cargo | Complete learner-authored type and module edits match the tagged implementation and pass `cargo check --locked` | Public import works. The test checks all four labels and closed flags. Both Chapter 2 API tests still pass | Added OnHold, reproduced E0004, applied the worked answer, passed the expanded test and restored the four-stage version | GitHub tag identifies the original unit test. Chapter 4 picks up with an owned string |
 | 04 | Follow a padded contact name from the form to the saved value | Maps a PHP trim and PHP reference to Rust’s separate ownership and borrow rules | The complete type and module edits match the tagged implementation | Four inputs check reading, trimming and moving. Reproduced E0382 and restored the passing test | Reproduced E0502 in a side-by-side preview. A separate owned copy preserves the original. Reading before the trim also works when you only need the earlier value | Five tests pass across the course app. Chapter 5 moves from valid text to missing and invalid input |
 | 05 | A real URL lookup returns a stage or 404 | Maps PHP backed enums and feature tests to Rust’s Option, Result, FromStr and await | Complete parser, module and route edits compiled on Laravel Rust v0.1.3 | Four valid stages tested as parser inputs and HTTP requests. Unknown input returns 404. Revised tests caught all seven seeded faults | Reproduced the empty-cell failure, fixed it, then proved the test rejects a typo swallowed by the default | Nine tests pass. Chapter 6 takes await to the database |
-| 06 | Workspace and viewer defaults carry into auth | Forward-only migrations ordered by dependency | Nullable foreign key allows earlier user rows to survive | Workspace test and local forward migration run | Multiple-workspace answer puts role on membership | Two migrations in chapter-06 |
+| 06 | Ada’s account must survive adding a workspace link | Compares Artisan and the Laravel CLI and explains the nullable link and edit flag | Two migrations and three model edits match the tagged implementation | Ada kept her ID, a NULL workspace and edit flag 0. Running migrate twice added only two entries. Revised tests caught all four seeded faults | Retirement test failed with the workspace still linked, then passed after deleting it. A cascade that removes the user is caught | Twelve Cargo tests pass. Chapter 7 uses workspace and edit fields at sign-in |
 | 07 | Two local roles and login path | Authentication, CSRF and editor access distinguished | Verified guard, input rules, login throttling, logout, demo seeder and history handling | Feature tests, browser editor sign-in and sign-out, and a read-only viewer screen | Viewer write is exercised in chapter 08 | Auth and dashboard in chapter-07 |
 | 08 | Contact CRUD and a viewer read path | Request validation and write permission are separate decisions | Scope comes from the authenticated user and API targets remain scoped | Database tests cover create, edit and delete plus 403, 404 and 422. Browser creation succeeded | Body-supplied workspace ID cannot choose ownership | CRUD in chapter-08 |
 | 09 | Contacts can be assigned to a company or left unassigned | Foreign key and explicit workspace query cover different invariants | Separate migrations and optional company input match the tagged update | Browser review found a missing field on update. Fixed it, added regression checks for assigning, clearing and cross-workspace refusal, and confirmed assignment and clearing across real reloads | Foreign key exercise states the required tenant check | Revised chapter-09 contains the fix and its tests |
@@ -32,7 +32,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 03 | Opens on the sales team’s follow-up list and carries the Chapter 2 Boolean type check into a business rule. |
 | 04 | Opens on the Laravel PHP trim the reader already knows and shows why the import preview needs two versions of the name. |
 | 05 | Opens with two URL requests and reuses their parser for a CSV import preview. |
-| 06 | Defines a workspace before introducing the schema and role flag. |
+| 06 | Starts with an existing user to explain why the workspace link starts empty and editing needs an explicit grant. |
 | 07 | Distinguishes signing in from deciding who may edit the workspace. |
 | 08 | Uses an email edit to connect identity, role and workspace scope. |
 | 09 | Accounts for existing contacts and optional company assignments. |
@@ -156,6 +156,40 @@ To replay the checks from the site checkout, put the course Rust toolchain on PA
 
 ```bash
 python3 research/laravel-rust-course/verify-chapter-05.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 6 before-and-after check
+
+The baseline is the previous Chapter 6 draft at site commit `b7e81dd` and its original test at CRM checkpoint `chapter-06` (`e25f2d3`). I rebuilt the course app from the CLI-generated Chapter 2 app and the printed edits through Chapter 5, then followed Chapter 6 with Laravel CLI 0.3.0, Laravel Rust v0.1.3 and Rust 1.99.0. The rehearsal used a separate on-disk SQLite file. The model and retirement tests used the course’s isolated test database.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust code blocks in Build it and Verify it | One schema-builder fragment | Six edits covering two migrations, the models and the tests |
+| Existing-account upgrade | Suggested running the migrations on an existing or clean database | Inserts Ada before either migration exists, compares the same account after the upgrade, then repeats the command |
+| Workspace tests readers write and run | One assignment and default test at the checkpoint | Three runnable tests for membership and roles, invalid data and user survival after workspace deletion |
+| Seeded schema faults detected | 1 out of 4 (25%) | 4 out of 4 (100%) |
+
+Ada kept the same ID and email after the upgrade. Her `workspace_id` was `NULL` and her `can_edit` was `0`. The migration history gained exactly two entries. Re-running the command left the row and migration history unchanged.
+
+Both test suites passed on the unmodified migrations. For each trial, I changed one schema rule, rebuilt the app and ran the original test and the three revised tests separately.
+
+| Seeded schema fault | Original test | Revised tests |
+| --- | --- | --- |
+| Editing defaults to true | Caught | Caught |
+| Duplicate workspace names allowed | Missed | Caught |
+| Membership can point to a missing workspace | Missed | Caught |
+| Deleting a workspace also deletes its users | Missed | Caught |
+
+The printed retirement test failed with the user still linked to North. Adding the worked delete call made the test pass. All 12 Cargo tests then passed. The site build and internal-link checks passed. Chromium checks at 390px and 1280px verified the exercise, answer disclosure and Chapter 7 link.
+
+The measurements cover the walkthrough and its tests. Measuring learner comprehension would require a learner study.
+
+With the course Rust toolchain, Laravel CLI and `sqlite3` on PATH, replay the checks from the site checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-06.py \
   --project /path/to/your/chapter-2/laravel-rust-crm \
   --reference /path/to/reference/laravel-rust-crm
 ```
