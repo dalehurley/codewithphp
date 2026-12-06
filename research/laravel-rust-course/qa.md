@@ -14,7 +14,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 04 | Follow a padded contact name from the form to the saved value | Maps a PHP trim and PHP reference to Rust’s separate ownership and borrow rules | The complete type and module edits match the tagged implementation | Four inputs check reading, trimming and moving. Reproduced E0382 and restored the passing test | Reproduced E0502 in a side-by-side preview. A separate owned copy preserves the original. Reading before the trim also works when you only need the earlier value | Five tests pass across the course app. Chapter 5 moves from valid text to missing and invalid input |
 | 05 | A real URL lookup returns a stage or 404 | Maps PHP backed enums and feature tests to Rust’s Option, Result, FromStr and await | Complete parser, module and route edits compiled on Laravel Rust v0.1.3 | Four valid stages tested as parser inputs and HTTP requests. Unknown input returns 404. Revised tests caught all seven seeded faults | Reproduced the empty-cell failure, fixed it, then proved the test rejects a typo swallowed by the default | Nine tests pass. Chapter 6 takes await to the database |
 | 06 | Ada’s account must survive adding a workspace link | Compares Artisan and the Laravel CLI and explains the nullable link and edit flag | Two migrations and three model edits match the tagged implementation | Ada kept her ID, a NULL workspace and edit flag 0. Running migrate twice added only two entries. Revised tests caught all four seeded faults | Retirement test failed with the workspace still linked, then passed after deleting it. A cascade that removes the user is caught | Twelve Cargo tests pass. Chapter 7 uses workspace and edit fields at sign-in |
-| 07 | Two local roles and login path | Authentication, CSRF and editor access distinguished | Verified guard, input rules, login throttling, logout, demo seeder and history handling | Feature tests, browser editor sign-in and sign-out, and a read-only viewer screen | Viewer write is exercised in chapter 08 | Auth and dashboard in chapter-07 |
+| 07 | Ada’s account shows why identity, workspace and edit permission are separate decisions | Maps Laravel PHP middleware and feature tests to the Rust session guard and application checks | Nine implementation files match the tagged code | Four team-access tests passed. Both demo roles signed in and out through the browser | A signed-in Ada received 403. Correcting the predicted redirect made the test pass | Sixteen Cargo tests pass. Chapter 8 applies the server check to real contact writes |
 | 08 | Contact CRUD and a viewer read path | Request validation and write permission are separate decisions | Scope comes from the authenticated user and API targets remain scoped | Database tests cover create, edit and delete plus 403, 404 and 422. Browser creation succeeded | Body-supplied workspace ID cannot choose ownership | CRUD in chapter-08 |
 | 09 | Contacts can be assigned to a company or left unassigned | Foreign key and explicit workspace query cover different invariants | Separate migrations and optional company input match the tagged update | Browser review found a missing field on update. Fixed it, added regression checks for assigning, clearing and cross-workspace refusal, and confirmed assignment and clearing across real reloads | Foreign key exercise states the required tenant check | Revised chapter-09 contains the fix and its tests |
 | 10 | Four stages and integer AUD amounts | Serde, framework enum derive and database string representation checked | New deals start in Prospect and the server parses enum inputs | Persistence test covers Won, unknown stage and negative amount | Terminal-state answer explains conditional write under concurrency | Typed pipeline in chapter-10 |
@@ -33,7 +33,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 04 | Opens on the Laravel PHP trim the reader already knows and shows why the import preview needs two versions of the name. |
 | 05 | Opens with two URL requests and reuses their parser for a CSV import preview. |
 | 06 | Starts with an existing user to explain why the workspace link starts empty and editing needs an explicit grant. |
-| 07 | Distinguishes signing in from deciding who may edit the workspace. |
+| 07 | Follows Ada from her unassigned account in Chapter 6 to the dashboard decisions. |
 | 08 | Uses an email edit to connect identity, role and workspace scope. |
 | 09 | Accounts for existing contacts and optional company assignments. |
 | 10 | Connects the earlier enum to the visible pipeline and AUD amounts. |
@@ -190,6 +190,39 @@ With the course Rust toolchain, Laravel CLI and `sqlite3` on PATH, replay the ch
 
 ```bash
 python3 research/laravel-rust-course/verify-chapter-06.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 7 before-and-after check
+
+The baseline is the previous draft at site commit `fa6a585` and the two Chapter 7 tests added at CRM checkpoint `chapter-07` (`8c4bafe`). I started with the CLI-generated Chapter 2 app and applied the printed edits through Chapter 7 using Rust 1.99.0 and Laravel Rust v0.1.3.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust and TSX blocks in Build it and Verify it | 0. The four build steps described the changes in prose | 10 blocks covering nine implementation files and the complete test file |
+| Chapter 7 tests | Two checkpoint tests for sign-in and basic workspace access | Four tests covering guest redirect, valid credentials, two workspaces, role enforcement and an unassigned user |
+| Deliberate regressions detected | 1 out of 5 (20%) | 5 out of 5 (100%) |
+| Learner exercise | A question about hiding a button | Run Ada’s request, observe 403 and correct the assertion. A viewer’s denied editor check is already covered in the preceding test |
+
+Both suites passed on the unmodified app. Each trial changed one behaviour in the local test copy and ran both suites.
+
+| Seeded behaviour | Original tests | Revised tests |
+| --- | --- | --- |
+| Successful login goes to the welcome page | Caught | Caught |
+| An unassigned user receives 404 instead of 403 | Missed | Caught |
+| Every member’s dashboard shows North | Missed | Caught |
+| An editor’s dashboard shows the Viewer label | Missed | Caught |
+| The editor check rejects an assigned editor | Missed | Caught |
+
+All 16 Cargo tests passed after restoring the reference behaviour. TypeScript and the frontend build passed. Each demo role used a fresh Chromium session against the local CRM. Both roles were redirected to sign in, saw their role on the dashboard, signed out and were redirected to sign in when revisiting the protected route.
+
+The site build and link checks passed. Chromium checks at 390px and 1280px verified the exercise, worked answer and Chapter 8 link. The measurements cover the printed walkthrough and its tests. Measuring learner comprehension would require a learner study.
+
+With the course Rust toolchain, Laravel CLI, `sqlite3`, Node, Chrome and the site's Playwright dependency installed, replay the checks from the site checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-07.py \
   --project /path/to/your/chapter-2/laravel-rust-crm \
   --reference /path/to/reference/laravel-rust-crm
 ```
