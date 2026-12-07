@@ -17,7 +17,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 07 | Ada’s account shows why identity, workspace and edit permission are separate decisions | Maps Laravel PHP middleware and feature tests to the Rust session guard and application checks | Nine implementation files match the tagged code | Four team-access tests passed. Both demo roles signed in and out through the browser | A signed-in Ada received 403. Correcting the predicted redirect made the test pass | Sixteen Cargo tests pass. Chapter 8 applies the server check to real contact writes |
 | 08 | Follows Ada’s email correction from form to database | Maps PHP Form Requests and scoped Eloquent queries to typed input, membership and editor checks | Ten implementation and fixture files match the tagged code | Tests cover persisted CRUD, stable ordering, scoped reads, and 403, 404 and 422 responses | A submitted South workspace ID left Ada’s row in the editor’s North workspace | Twenty Cargo tests pass. Chapter 9 adds a company within the same workspace |
 | 09 | Starts with Ada’s existing contact and adds an optional company | Maps a nullable Eloquent foreign key to Option and shows what workspace permission adds | Twelve implementation files match the revised chapter-09 tag | Checks the upgraded row, both company lists, persisted assignment and clearing, and contacts left after company deletion | Reproduces a rejected South assignment and checks Ada’s original North company | Chapter 10 uses the same workspace rules for the deals pipeline |
-| 10 | Four stages and integer AUD amounts | Serde, framework enum derive and database string representation checked | New deals start in Prospect and the server parses enum inputs | Persistence test covers Won, unknown stage and negative amount | Terminal-state answer explains conditional write under concurrency | Typed pipeline in chapter-10 |
+| 10 | A $125 renewal moves through three columns | Connects an Eloquent enum cast to the Rust enum, SQLite text and React props | Eight implementation files match the checkpoint, and the enum now has the same persisted representation | Pipeline tests check saved cents, stage validation, amount bounds and viewer access | Moves North’s deal and checks that South’s original stage survives the rejected request | Chapter 11 adds tasks for follow-up work |
 | 11 | Calendar date and completion time are separate fields | Civil date example preserves the business date | Completion checks tenant and updates only incomplete rows | Test orders by due date and repeats completion without changing the timestamp | Timezone answer keeps calendar dates out of instant conversion | Tasks and completion in chapter-11 |
 | 12 | Feed reuses the CRM session | Summary DTO has a distinct response purpose | Scoped, sorted pagination and explicit fields in current implementation | Feature test covers guest 401, output shape and isolation. Browser feed showed both fixture rows | Stateless guard extension needs a separate credential design | Feed in chapter-12 |
 | 13 | Editor queues a real export and sees the completed snapshot | Compiled job discovery and independent worker explained | One workspace snapshot, a bounded query and private download | Fake, direct job tests and real SQLite worker. Browser downloaded the completed export | Large dataset answer describes chunking and private storage | Queue and worker lab in chapter-13 |
@@ -36,7 +36,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 07 | Follows Ada from her unassigned account in Chapter 6 to the dashboard decisions. |
 | 08 | Uses Ada’s email correction to connect validation, the editor role and workspace scope. |
 | 09 | Opens with Ada’s existing contact and the need to assign or clear her company. |
-| 10 | Connects the earlier enum to the visible pipeline and AUD amounts. |
+| 10 | Follows a renewal from Prospect through Qualified to Won using the enum from Chapter 3. |
 | 11 | Distinguishes a due date from a completion time before adding tasks. |
 | 12 | Connects the Contacts page to a predictable JSON response and Chapter 1. |
 | 13 | Connects a paginated feed to the reason for a background file export. |
@@ -298,6 +298,42 @@ With the course Rust toolchain, Laravel CLI, `sqlite3`, Node, Chrome and the sit
 
 ```bash
 python3 research/laravel-rust-course/verify-chapter-09.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 10 before-and-after check
+
+The baseline is the previous draft at site commit `eae1383` and the original pipeline test at CRM checkpoint `chapter-10` (`d27b560`). I replayed the examples from the CLI-generated Chapter 2 app through Chapter 10 using Rust 1.99.0, Laravel Rust v0.1.3 and SQLite. The enum attributes match the tag while preserving the parser readers wrote in Chapter 5.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust and TSX blocks in Build it and Verify it | One stage input snippet | Ten blocks covering storage, handlers, the board and tests |
+| Pipeline tests | One test for create, Won, invalid stage and negative amount | Four tests covering intermediate stages, amount bounds, the viewer’s board and scoped moves |
+| Deliberately seeded pipeline faults caught | 2 of 6 | 6 of 6 |
+| Workspace exercise | A written question about final stages | Move North’s deal, observe 404 for South and check both saved rows |
+
+Both suites passed on the unmodified app. Each trial changed one rule in an isolated copy, ran the two suites separately and restored the code.
+
+| Seeded fault | Original test | Revised tests |
+| --- | --- | --- |
+| New deals start in Qualified | Caught | Caught |
+| Negative amounts are accepted | Caught | Caught |
+| Amounts above the maximum are accepted | Missed | Caught |
+| The board lists deals from both teams | Missed | Caught |
+| Moving a deal ignores workspace scope | Missed | Caught |
+| A viewer can move a deal | Missed | Caught |
+
+The exercise moved North’s renewal to Won and rejected the South move with 404. Reloading both rows from SQLite confirmed South stayed Qualified. The site build and link checks passed. Chromium checks at 390px and 1280px verified the lesson’s table, exercise, answer and Chapter 11 link.
+
+All 28 Cargo tests passed after restoring the application code. TypeScript and the frontend build passed. Chromium showed the renewal at $125.00 in Prospect, Qualified and Won, and after reloading Won. A fresh viewer session saw the saved Won deal without add or move controls. The HTTP test verified a viewer move returned 403 and kept the original stage.
+
+The walkthrough keeps the note about future terminal stages. The board supports moves between all four stages. Measuring reader comprehension would require a learner study.
+
+With the course Rust toolchain, Laravel CLI, `sqlite3`, Node, Chrome and the site's Playwright dependency installed, replay the checks from the site checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-10.py \
   --project /path/to/your/chapter-2/laravel-rust-crm \
   --reference /path/to/reference/laravel-rust-crm
 ```
