@@ -115,7 +115,7 @@ def compare(app, reference):
     print("Seeded session and workspace faults detected: 1/5 → 5/5")
 
 
-def check_browser(app, project):
+def check_browser(app, project, browser_program=None):
     (app / "node_modules").symlink_to((project / "node_modules").resolve(), target_is_directory=True)
     run(["npm", "run", "types:check"], app)
     run(["npm", "run", "build"], app)
@@ -174,7 +174,7 @@ try {
                     time.sleep(0.25)
             else:
                 raise RuntimeError("Harbour did not start")
-            print(run(["node", "--input-type=module", "-e", program, url], ROOT).strip())
+            print(run(["node", "--input-type=module", "-e", browser_program or program, url], ROOT).strip())
         finally:
             server.terminate()
             server.wait(timeout=10)

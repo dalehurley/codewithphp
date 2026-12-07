@@ -15,7 +15,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 05 | A real URL lookup returns a stage or 404 | Maps PHP backed enums and feature tests to Rust’s Option, Result, FromStr and await | Complete parser, module and route edits compiled on Laravel Rust v0.1.3 | Four valid stages tested as parser inputs and HTTP requests. Unknown input returns 404. Revised tests caught all seven seeded faults | Reproduced the empty-cell failure, fixed it, then proved the test rejects a typo swallowed by the default | Nine tests pass. Chapter 6 takes await to the database |
 | 06 | Ada’s account must survive adding a workspace link | Compares Artisan and the Laravel CLI and explains the nullable link and edit flag | Two migrations and three model edits match the tagged implementation | Ada kept her ID, a NULL workspace and edit flag 0. Running migrate twice added only two entries. Revised tests caught all four seeded faults | Retirement test failed with the workspace still linked, then passed after deleting it. A cascade that removes the user is caught | Twelve Cargo tests pass. Chapter 7 uses workspace and edit fields at sign-in |
 | 07 | Ada’s account shows why identity, workspace and edit permission are separate decisions | Maps Laravel PHP middleware and feature tests to the Rust session guard and application checks | Nine implementation files match the tagged code | Four team-access tests passed. Both demo roles signed in and out through the browser | A signed-in Ada received 403. Correcting the predicted redirect made the test pass | Sixteen Cargo tests pass. Chapter 8 applies the server check to real contact writes |
-| 08 | Contact CRUD and a viewer read path | Request validation and write permission are separate decisions | Scope comes from the authenticated user and API targets remain scoped | Database tests cover create, edit and delete plus 403, 404 and 422. Browser creation succeeded | Body-supplied workspace ID cannot choose ownership | CRUD in chapter-08 |
+| 08 | Follows Ada’s email correction from form to database | Maps PHP Form Requests and scoped Eloquent queries to typed input, membership and editor checks | Ten implementation and fixture files match the tagged code | Tests cover persisted CRUD, stable ordering, scoped reads, and 403, 404 and 422 responses | A submitted South workspace ID left Ada’s row in the editor’s North workspace | Twenty Cargo tests pass. Chapter 9 adds a company within the same workspace |
 | 09 | Contacts can be assigned to a company or left unassigned | Foreign key and explicit workspace query cover different invariants | Separate migrations and optional company input match the tagged update | Browser review found a missing field on update. Fixed it, added regression checks for assigning, clearing and cross-workspace refusal, and confirmed assignment and clearing across real reloads | Foreign key exercise states the required tenant check | Revised chapter-09 contains the fix and its tests |
 | 10 | Four stages and integer AUD amounts | Serde, framework enum derive and database string representation checked | New deals start in Prospect and the server parses enum inputs | Persistence test covers Won, unknown stage and negative amount | Terminal-state answer explains conditional write under concurrency | Typed pipeline in chapter-10 |
 | 11 | Calendar date and completion time are separate fields | Civil date example preserves the business date | Completion checks tenant and updates only incomplete rows | Test orders by due date and repeats completion without changing the timestamp | Timezone answer keeps calendar dates out of instant conversion | Tasks and completion in chapter-11 |
@@ -34,7 +34,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 05 | Opens with two URL requests and reuses their parser for a CSV import preview. |
 | 06 | Starts with an existing user to explain why the workspace link starts empty and editing needs an explicit grant. |
 | 07 | Follows Ada from her unassigned account in Chapter 6 to the dashboard decisions. |
-| 08 | Uses an email edit to connect identity, role and workspace scope. |
+| 08 | Uses Ada’s email correction to connect validation, the editor role and workspace scope. |
 | 09 | Accounts for existing contacts and optional company assignments. |
 | 10 | Connects the earlier enum to the visible pipeline and AUD amounts. |
 | 11 | Distinguishes a due date from a completion time before adding tasks. |
@@ -223,6 +223,42 @@ With the course Rust toolchain, Laravel CLI, `sqlite3`, Node, Chrome and the sit
 
 ```bash
 python3 research/laravel-rust-course/verify-chapter-07.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 8 before-and-after check
+
+The baseline is the draft at site commit `def51a3` and the original contact tests at CRM checkpoint `chapter-08` (`9442226`). I replayed the printed examples from the CLI-generated Chapter 2 app and applied the full Chapter 8 walkthrough with Rust 1.99.0, Laravel Rust v0.1.3 and SQLite.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust and TSX blocks in Build it and Verify it | One partial query | Twelve blocks covering the schema, backend, React pages and tests |
+| Contact tests | Two tests for the editor flow and write boundaries | Four tests including the viewer’s scoped and ordered list and the ownership exercise |
+| Seeded contact faults detected | 2 out of 6 | 6 out of 6 |
+| Workspace exercise | A question with a written answer | Submit South’s ID as a North editor, observe the failed South assertion, and check the persisted North row |
+
+Both suites passed on the unmodified app. For each trial, I changed one behaviour in an isolated copy and ran both suites before restoring the app.
+
+| Seeded fault | Original tests | Revised tests |
+| --- | --- | --- |
+| Email case is kept | Caught | Caught |
+| The form accepts a malformed email | Caught | Caught |
+| The list shows contacts from both workspaces | Missed | Caught |
+| Identical names sort by ID in reverse order | Missed | Caught |
+| The create path changes the contact name to uppercase | Missed | Caught |
+| Updating a contact uses its ID without checking the workspace | Missed | Caught |
+
+The exercise request returned a redirect, and the assertion for South failed. Switching the assertion to the editor’s workspace passed. The complete Cargo suite finished with 20 passing tests. The site build and link checks passed. Chromium checks at 390px and 1280px verified the lesson’s exercise, worked answer and Chapter 9 link.
+
+TypeScript and the frontend build passed. In Chromium, the editor created Ada, changed her email and deleted the record. Reloads confirmed that the edit and deletion persisted. A separate viewer session saw the corrected email and no write controls.
+
+The results measure reproducibility and test coverage. Measuring reader comprehension would require a learner study.
+
+With the course Rust toolchain, Laravel CLI, `sqlite3`, Node, Chrome and the site's Playwright dependency installed, replay the checks from the site checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-08.py \
   --project /path/to/your/chapter-2/laravel-rust-crm \
   --reference /path/to/reference/laravel-rust-crm
 ```
