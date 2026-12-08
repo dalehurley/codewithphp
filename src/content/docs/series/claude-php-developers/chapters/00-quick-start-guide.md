@@ -22,9 +22,7 @@ This is a reference guide, not a traditional tutorial. For step-by-step learning
 
 ## Prerequisites
 
-**No prerequisites required** - dive right in! But you'll need:
-
-- **PHP 8.6+** installed (`php --version`)
+- **PHP 8.2+** for these quick-start examples (`php --version`)
 - **Composer** installed (`composer --version`)
 - **Anthropic API key** (we'll show you how to get one below)
 
@@ -53,9 +51,6 @@ Create a new project directory and install the Claude-PHP-SDK:
 # Create project directory
 mkdir claude-quickstart && cd claude-quickstart
 
-# Initialize composer
-composer init --no-interaction
-
 # Install Claude-PHP-SDK
 composer require claude-php/claude-php-sdk
 ```
@@ -67,35 +62,36 @@ composer require claude-php/claude-php-sdk
 New-Item -ItemType Directory -Path claude-quickstart
 Set-Location claude-quickstart
 
-# Initialize composer
-composer init --no-interaction
-
 # Install Claude-PHP-SDK
 composer require claude-php/claude-php-sdk
 ```
 
 ### Your First Claude Request
 
-Create a file called `quickstart.php`:
+Create a file called `quickstart.php` in the project folder:
 
 ```php
 <?php
 # filename: quickstart.php
 declare(strict_types=1);
 
-require 'vendor/autoload.php';
+require __DIR__ . '/vendor/autoload.php';
 
 use ClaudePhp\ClaudePhp;
 
-// Initialize Claude client
-$client = new ClaudePhp(
-    apiKey: $_ENV['ANTHROPIC_API_KEY']
-);
+$apiKey = getenv('ANTHROPIC_API_KEY');
+if ($apiKey === false || $apiKey === '') {
+    fwrite(STDERR, "Set ANTHROPIC_API_KEY before running this script.\n");
+    exit(1);
+}
+
+$client = new ClaudePhp(apiKey: $apiKey);
 
 // Make your first API call
 $response = $client->messages()->create([
-    'model' => 'claude-sonnet-4-5-20250929',
-    'max_tokens' => 1024,
+    'model' => 'claude-sonnet-5-5',
+    'max_tokens' => 4096,
+    'output_config' => ['effort' => 'low'],
     'messages' => [
         [
             'role' => 'user',
@@ -105,7 +101,11 @@ $response = $client->messages()->create([
 ]);
 
 // Output the response
-echo $response->content[0]->text;
+foreach ($response->content as $block) {
+    if ($block['type'] === 'text') {
+        echo $block['text'];
+    }
+}
 ```
 
 Run it with your API key:
@@ -130,26 +130,19 @@ $env:ANTHROPIC_API_KEY="sk-ant-your-key-here"
 php quickstart.php
 ```
 
-**Expected output:** Claude will explain PHP generators in a clear, concise paragraph.
+You should see a short explanation of PHP generators. The response can start with a thinking block, so the example prints each block whose type is `text`. The token limit covers thinking and the answer. See [Anthropic’s Sonnet 5.5 migration guide](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide).
 
 ### Verify Your Setup
 
-Test that everything works:
+Check the PHP and Composer versions and confirm the key is available to PHP.
 
 ```bash
-# Verify PHP version (should be 8.6+)
 php --version
-
-# Verify Composer is installed
 composer --version
-
-# Verify API key is set
-echo $ANTHROPIC_API_KEY | head -c 20  # Shows first 20 chars (Unix/Mac)
-# Or on Windows PowerShell:
-# $env:ANTHROPIC_API_KEY.Substring(0, 20)
+php -r 'exit(getenv("ANTHROPIC_API_KEY") ? 0 : 1);'
 ```
 
-If all checks pass, you're ready to go!
+The key check exits with status 0 when the variable is set and 1 when it is missing or empty.
 
 ## 🚦 Which Use Case Do You Need?
 
@@ -170,6 +163,8 @@ Need Claude in PHP?
 
 ## 🎯 "I Need To..."
 
+Create an `examples` directory next to `quickstart.php` and save each example at the path in its first comment. Run the examples from the project folder.
+
 ### Generate Text Content
 
 Need to generate product descriptions, summaries, or creative text? Here's the pattern:
@@ -185,24 +180,30 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use ClaudePhp\ClaudePhp;
 
-$client = new ClaudePhp(
-    apiKey: $_ENV['ANTHROPIC_API_KEY']
-);
+$client = new ClaudePhp(apiKey: getenv('ANTHROPIC_API_KEY') ?: null);
 
 function generateProductDescription(ClaudePhp $client, string $productName, array $features): string
 {
     $featuresList = implode("\n", array_map(fn($f) => "- $f", $features));
 
     $response = $client->messages()->create([
-        'model' => 'claude-sonnet-4-5-20250929',
-        'max_tokens' => 500,
+        'model' => 'claude-sonnet-5-5',
+        'max_tokens' => 4096,
+        'output_config' => ['effort' => 'low'],
         'messages' => [[
             'role' => 'user',
             'content' => "Write a compelling product description for:\n\nProduct: {$productName}\n\nFeatures:\n{$featuresList}\n\nMake it engaging and benefit-focused."
         ]]
     ]);
 
-    return $response->content[0]->text;
+    $text = '';
+    foreach ($response->content as $block) {
+        if ($block['type'] === 'text') {
+            $text .= $block['text'];
+        }
+    }
+
+    return $text;
 }
 
 // Example usage
@@ -235,22 +236,28 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use ClaudePhp\ClaudePhp;
 
-$client = new ClaudePhp(
-    apiKey: $_ENV['ANTHROPIC_API_KEY']
-);
+$client = new ClaudePhp(apiKey: getenv('ANTHROPIC_API_KEY') ?: null);
 
 function analyzeCode(ClaudePhp $client, string $code): string
 {
     $response = $client->messages()->create([
-        'model' => 'claude-sonnet-4-5-20250929',
-        'max_tokens' => 2000,
+        'model' => 'claude-sonnet-5-5',
+        'max_tokens' => 4096,
+        'output_config' => ['effort' => 'low'],
         'messages' => [[
             'role' => 'user',
             'content' => "Analyze this PHP code for potential issues, security vulnerabilities, and suggest improvements:\n\n```php\n{$code}\n```"
         ]]
     ]);
 
-    return $response->content[0]->text;
+    $text = '';
+    foreach ($response->content as $block) {
+        if ($block['type'] === 'text') {
+            $text .= $block['text'];
+        }
+    }
+
+    return $text;
 }
 
 // Example: Analyze a potentially problematic function
@@ -281,22 +288,26 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use ClaudePhp\ClaudePhp;
 
-$client = new ClaudePhp(
-    apiKey: $_ENV['ANTHROPIC_API_KEY']
-);
+$client = new ClaudePhp(apiKey: getenv('ANTHROPIC_API_KEY') ?: null);
 
 function extractContactInfo(ClaudePhp $client, string $text): array
 {
     $response = $client->messages()->create([
-        'model' => 'claude-sonnet-4-5-20250929',
-        'max_tokens' => 1024,
+        'model' => 'claude-sonnet-5-5',
+        'max_tokens' => 4096,
+        'output_config' => ['effort' => 'low'],
         'messages' => [[
             'role' => 'user',
             'content' => "Extract contact information from this text and return as JSON with fields: name, email, phone, company. If a field is not found, use null.\n\nText: {$text}\n\nReturn only valid JSON, no explanation."
         ]]
     ]);
 
-    $jsonText = $response->content[0]->text;
+    $jsonText = '';
+    foreach ($response->content as $block) {
+        if ($block['type'] === 'text') {
+            $jsonText .= $block['text'];
+        }
+    }
 
     // Extract JSON from response (may be wrapped in markdown code blocks)
     if (preg_match('/```json\s*(\{.*?\})\s*```/s', $jsonText, $matches)) {
@@ -338,14 +349,13 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use ClaudePhp\ClaudePhp;
 
-$client = new ClaudePhp(
-    apiKey: $_ENV['ANTHROPIC_API_KEY']
-);
+$client = new ClaudePhp(apiKey: getenv('ANTHROPIC_API_KEY') ?: null);
 
 // System prompt defines Claude's role and expertise
 $response = $client->messages()->create([
-    'model' => 'claude-sonnet-4-5-20250929',
-    'max_tokens' => 500,
+    'model' => 'claude-sonnet-5-5',
+    'max_tokens' => 4096,
+    'output_config' => ['effort' => 'low'],
     'system' => 'You are a senior PHP code reviewer. Analyze code for type safety, security issues, and best practices. Always suggest improvements using PHP 8.6+ features.',
     'messages' => [[
         'role' => 'user',
@@ -353,7 +363,11 @@ $response = $client->messages()->create([
     ]]
 ]);
 
-echo $response->content[0]->text;
+foreach ($response->content as $block) {
+    if ($block['type'] === 'text') {
+        echo $block['text'];
+    }
+}
 ```
 
 ### Stream Responses
@@ -371,14 +385,13 @@ require __DIR__ . '/../vendor/autoload.php';
 
 use ClaudePhp\ClaudePhp;
 
-$client = new ClaudePhp(
-    apiKey: $_ENV['ANTHROPIC_API_KEY']
-);
+$client = new ClaudePhp(apiKey: getenv('ANTHROPIC_API_KEY') ?: null);
 
 // Stream responses for real-time output
-$stream = $client->messages()->createStream([
-    'model' => 'claude-sonnet-4-5-20250929',
-    'max_tokens' => 1024,
+$stream = $client->messages()->stream([
+    'model' => 'claude-sonnet-5-5',
+    'max_tokens' => 4096,
+    'output_config' => ['effort' => 'low'],
     'messages' => [[
         'role' => 'user',
         'content' => 'Explain PHP generators in detail.'
@@ -386,7 +399,7 @@ $stream = $client->messages()->createStream([
 ]);
 
 foreach ($stream as $event) {
-    if (isset($event['type']) && $event['type'] === 'content_block_delta') {
+    if ($event['type'] === 'content_block_delta' && $event['delta']['type'] === 'text_delta') {
         echo $event['delta']['text'];
         flush(); // Send output immediately
     }
@@ -400,19 +413,16 @@ Every Claude API response follows this structure:
 ```php
 $response = $client->messages()->create([...]);
 
-// Access the text content (most common)
-$text = $response->content[0]->text;
-
-// Handle multiple content blocks (if any)
+// Read text blocks in order. Other blocks may appear first.
 foreach ($response->content as $block) {
-    if ($block->type === 'text') {
-        echo $block->text;
+    if ($block['type'] === 'text') {
+        echo $block['text'];
     }
 }
 
 // Check usage (for cost tracking)
-$inputTokens = $response->usage->inputTokens;
-$outputTokens = $response->usage->outputTokens;
+$inputTokens = $response->usage->input_tokens;
+$outputTokens = $response->usage->output_tokens;
 
 // Get the model used
 $model = $response->model;
@@ -420,20 +430,20 @@ $model = $response->model;
 // Response metadata
 $id = $response->id;
 $role = $response->role; // Always 'assistant'
-$stopReason = $response->stopReason; // 'end_turn', 'max_tokens', etc.
+$stopReason = $response->stop_reason; // 'end_turn', 'max_tokens', etc.
 ```
 
 ## 🚦 Model Selection Guide
 
 Choose the right model for your use case:
 
-| Model                 | Speed    | Cost    | Best For                          |
-| --------------------- | -------- | ------- | --------------------------------- |
-| **claude-haiku-4-5**  | Fastest  | Lowest  | Simple tasks, high volume         |
-| **claude-sonnet-4-5** | Balanced | Medium  | Most use cases, best value        |
-| **claude-opus-4-1**   | Slowest  | Highest | Complex reasoning, critical tasks |
+| Claude API model ID | Best for |
+| --- | --- |
+| `claude-haiku-5-5` | High-volume tasks such as classification and routing |
+| `claude-sonnet-5-5` | General-purpose work that needs a balance of speed and capability |
+| `claude-opus-5-5` | More demanding coding and reasoning tasks |
 
-For most PHP applications, start with **Sonnet**—it provides excellent quality at reasonable cost.
+See [Anthropic’s model overview](https://platform.claude.com/docs/en/models/overview) for current features and model IDs.
 
 **→ [Related guide: Token Management](/series/claude-php-developers/chapters/09-token-management/)**
 
@@ -445,37 +455,40 @@ Always handle errors in production:
 
 ```php
 <?php
-# filename: examples/04-error-handling.php
+# filename: examples/06-error-handling.php
 declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
 use ClaudePhp\ClaudePhp;
-use ClaudePhp\Exceptions\ApiException;
-use ClaudePhp\Exceptions\RateLimitException;
+use ClaudePhp\Exceptions\APIError;
+use ClaudePhp\Exceptions\RateLimitError;
 
-$client = new ClaudePhp(
-    apiKey: $_ENV['ANTHROPIC_API_KEY']
-);
+$client = new ClaudePhp(apiKey: getenv('ANTHROPIC_API_KEY') ?: null);
 
 try {
     $response = $client->messages()->create([
-        'model' => 'claude-sonnet-4-5-20250929',
-        'max_tokens' => 1024,
+        'model' => 'claude-sonnet-5-5',
+        'max_tokens' => 4096,
+        'output_config' => ['effort' => 'low'],
         'messages' => [[
             'role' => 'user',
             'content' => 'Hello, Claude!'
         ]]
     ]);
 
-    echo $response->content[0]->text;
+    foreach ($response->content as $block) {
+        if ($block['type'] === 'text') {
+            echo $block['text'];
+        }
+    }
 
-} catch (RateLimitException $e) {
+} catch (RateLimitError $e) {
     // Handle rate limiting
     echo "Rate limit exceeded. Please try again later.\n";
     error_log("Rate limit: " . $e->getMessage());
 
-} catch (ApiException $e) {
+} catch (APIError $e) {
     // Handle API errors
     echo "API error occurred: " . $e->getMessage() . "\n";
     error_log("Claude API error: " . $e->getMessage());
@@ -495,20 +508,19 @@ Monitor your API usage and costs:
 
 ```php
 <?php
-# filename: examples/05-cost-tracking.php
+# filename: examples/07-cost-tracking.php
 declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
 
 use ClaudePhp\ClaudePhp;
 
-$client = new ClaudePhp(
-    apiKey: $_ENV['ANTHROPIC_API_KEY']
-);
+$client = new ClaudePhp(apiKey: getenv('ANTHROPIC_API_KEY') ?: null);
 
 $response = $client->messages()->create([
-    'model' => 'claude-sonnet-4-5-20250929',
-    'max_tokens' => 1024,
+    'model' => 'claude-sonnet-5-5',
+    'max_tokens' => 4096,
+    'output_config' => ['effort' => 'low'],
     'messages' => [[
         'role' => 'user',
         'content' => 'Explain dependency injection in PHP.'
@@ -516,23 +528,31 @@ $response = $client->messages()->create([
 ]);
 
 // Calculate cost
-$inputTokens = $response->usage->inputTokens;
-$outputTokens = $response->usage->outputTokens;
+$inputTokens = $response->usage->input_tokens;
+$outputTokens = $response->usage->output_tokens;
 
-// Sonnet pricing (as of 2025)
-$inputCostPer1M = 3.00;  // $3 per million input tokens
-$outputCostPer1M = 15.00; // $15 per million output tokens
+// Standard Sonnet 5.5 pricing in USD per million tokens
+$inputCostPer1M = 2.00;
+$outputCostPer1M = 10.00;
 
 $inputCost = ($inputTokens / 1_000_000) * $inputCostPer1M;
 $outputCost = ($outputTokens / 1_000_000) * $outputCostPer1M;
 $totalCost = $inputCost + $outputCost;
 
-echo "Response:\n{$response->content[0]->text}\n\n";
+echo "Response:\n";
+foreach ($response->content as $block) {
+    if ($block['type'] === 'text') {
+        echo $block['text'];
+    }
+}
+echo "\n\n";
 echo "--- Usage Stats ---\n";
 echo "Input tokens: {$inputTokens}\n";
 echo "Output tokens: {$outputTokens}\n";
 echo "Estimated cost: $" . number_format($totalCost, 6) . "\n";
 ```
+
+See [Anthropic’s API pricing](https://platform.claude.com/docs/en/about-claude/pricing) for current rates.
 
 **→ [Full Guide: Cost Management](/series/claude-php-developers/chapters/39-cost-optimization/)**
 
@@ -543,12 +563,11 @@ For production applications, use environment variables:
 ```bash
 # .env file
 ANTHROPIC_API_KEY=sk-ant-your-key-here
-ANTHROPIC_MODEL=claude-sonnet-4-5
+ANTHROPIC_MODEL=claude-sonnet-5-5
 ANTHROPIC_MAX_TOKENS=4096
-ANTHROPIC_TEMPERATURE=1.0
 ```
 
-Load them with vlucas/phpdotenv:
+Save the file in the project root, add `.env` to `.gitignore`, and install vlucas/phpdotenv:
 
 ```bash
 composer require vlucas/phpdotenv
@@ -556,7 +575,7 @@ composer require vlucas/phpdotenv
 
 ```php
 <?php
-# filename: examples/06-environment-config.php
+# filename: examples/08-environment-config.php
 declare(strict_types=1);
 
 require __DIR__ . '/../vendor/autoload.php';
@@ -566,52 +585,52 @@ use Dotenv\Dotenv;
 
 // Load environment variables
 $dotenv = Dotenv::createImmutable(__DIR__ . '/..');
-$dotenv->load();
-
-// Create client with environment config
-$client = new ClaudePhp(
-    apiKey: $_ENV['ANTHROPIC_API_KEY']
-);
+$dotenv->safeLoad();
+$apiKey = getenv('ANTHROPIC_API_KEY') ?: ($_ENV['ANTHROPIC_API_KEY'] ?? '');
+$client = new ClaudePhp(apiKey: $apiKey);
 
 // Use environment-based configuration
 $response = $client->messages()->create([
-    'model' => $_ENV['ANTHROPIC_MODEL'] ?? 'claude-sonnet-4-5-20250929',
-    'max_tokens' => (int)($_ENV['ANTHROPIC_MAX_TOKENS'] ?? 1024),
-    'temperature' => (float)($_ENV['ANTHROPIC_TEMPERATURE'] ?? 1.0),
+    'model' => getenv('ANTHROPIC_MODEL') ?: ($_ENV['ANTHROPIC_MODEL'] ?? 'claude-sonnet-5-5'),
+    'max_tokens' => (int) (getenv('ANTHROPIC_MAX_TOKENS') ?: ($_ENV['ANTHROPIC_MAX_TOKENS'] ?? 4096)),
     'messages' => [[
         'role' => 'user',
         'content' => 'What is Laravel Octane?'
     ]]
 ]);
 
-echo $response->content[0]->text;
+foreach ($response->content as $block) {
+    if ($block['type'] === 'text') {
+        echo $block['text'];
+    }
+}
 ```
 
 **→ [Related guide: Security Best Practices](/series/claude-php-developers/chapters/36-security-best-practices/)**
 
 ## 📖 Quick Reference: Common Parameters
 
+Sonnet 5.5 rejects the sampling parameters `temperature`, `top_p`, and `top_k`. Omit them and use `output_config.effort` to control reasoning effort. See [Anthropic’s Sonnet 5.5 migration guide](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide).
+
 ```php
 $response = $client->messages()->create([
     // Required
-    'model' => 'claude-sonnet-4-5-20250929',
-    'max_tokens' => 1024,
+    'model' => 'claude-sonnet-5-5',
+    'max_tokens' => 4096,
     'messages' => [
         ['role' => 'user', 'content' => 'Your prompt here']
     ],
 
     // Optional
-    'system' => 'You are a helpful PHP expert.',  // System prompt
-    'temperature' => 1.0,                          // 0.0-1.0, default 1.0
-    'top_p' => 0.9,                                // Nucleus sampling
-    'top_k' => 40,                                 // Top-k sampling
-    'stop_sequences' => ['END'],                   // Stop generation
+    'output_config' => ['effort' => 'low'],
+    'system' => 'You are a helpful PHP expert.',
+    'stop_sequences' => ['END'],
 ]);
 ```
 
 ## 📖 Learning Paths
 
-Now that you have Claude working in PHP, here's what to explore next:
+Some later chapters use older model IDs and request options. Consult [Anthropic’s Sonnet 5.5 migration guide](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide) before running those examples against the direct API.
 
 **If you have 30 minutes:**
 
@@ -633,6 +652,10 @@ Now that you have Claude working in PHP, here's what to explore next:
 - Check the key starts with `sk-ant-`
 - Verify the environment variable is set correctly
 
+**Q: The API returns a 404 for the model?**
+
+- Check that you are using `claude-sonnet-5-5` with the direct Claude API. Anthropic’s [model deprecations page](https://platform.claude.com/docs/en/about-claude/model-deprecations) lists retired IDs and their replacements.
+
 **Q: Rate limit errors?**
 
 - You've exceeded your API rate limit
@@ -653,7 +676,7 @@ Now that you have Claude working in PHP, here's what to explore next:
 
 ## Key Takeaways
 
-- ✓ Claude API is accessible via the official PHP SDK
+- ✓ The examples use the community Claude PHP SDK
 - ✓ Basic usage requires: model, max_tokens, and messages array
 - ✓ Responses contain text content and usage statistics
 - ✓ Always implement error handling for production
@@ -678,7 +701,7 @@ Now that you have Claude working in PHP, here's what to explore next:
 
 ## 💻 Code Samples
 
-All code examples from this chapter are available in the GitHub repository:
+Download the companion project for runnable examples of the first request, text generation, code analysis, data extraction, and cost tracking.
 
 **[View Chapter 00 Code Samples](https://github.com/dalehurley/codewithphp/tree/main/code/claude-php/chapter-00)**
 
@@ -689,5 +712,5 @@ git clone https://github.com/dalehurley/codewithphp.git
 cd codewithphp/code/claude-php/chapter-00
 composer install
 export ANTHROPIC_API_KEY="sk-ant-your-key-here"
-php quickstart.php
+php examples/quickstart.php
 ```

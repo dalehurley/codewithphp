@@ -20,11 +20,12 @@ use Dotenv\Dotenv;
 
 // Load environment variables
 $dotenv = Dotenv::createImmutable(__DIR__ . '/..');
-$dotenv->load();
+$dotenv->safeLoad();
 
-$apiKey = getenv('ANTHROPIC_API_KEY');
+$apiKey = getenv('ANTHROPIC_API_KEY') ?: ($_ENV['ANTHROPIC_API_KEY'] ?? '');
 if (!$apiKey) {
-    die("Error: ANTHROPIC_API_KEY not found in .env file\n");
+    fwrite(STDERR, "Set ANTHROPIC_API_KEY in the shell or in .env.\n");
+    exit(1);
 }
 
 echo "=== Claude Cost Tracking Examples ===\n\n";
@@ -35,8 +36,8 @@ try {
     echo "1. Basic Cost Tracking\n";
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n";
 
-    $client = new ClaudeClient($apiKey, 'claude-sonnet-4-5');
-    $costCalc = new CostCalculator('claude-sonnet-4-5');
+    $client = new ClaudeClient($apiKey, 'claude-sonnet-5-5');
+    $costCalc = new CostCalculator('claude-sonnet-5-5');
 
     // Make a series of requests
     $prompts = [
@@ -47,7 +48,7 @@ try {
 
     foreach ($prompts as $i => $prompt) {
         echo "Request " . ($i + 1) . ": {$prompt}\n";
-        $response = $client->sendMessage($prompt, ['max_tokens' => 200]);
+        $response = $client->sendMessage($prompt);
         $costCalc->addUsageFromResponse($response);
 
         $usage = $client->getUsage($response);
@@ -68,9 +69,9 @@ try {
 
     $testPrompt = "Write a haiku about programming in PHP.";
     $models = [
-        'claude-haiku-4-5',
-        'claude-sonnet-4-5',
-        'claude-opus-4-1'
+        'claude-haiku-5-5',
+        'claude-sonnet-5-5',
+        'claude-opus-5-5'
     ];
 
     echo "Comparing cost for prompt: \"{$testPrompt}\"\n\n";
@@ -78,7 +79,7 @@ try {
     echo str_repeat("─", 75) . "\n";
 
     foreach ($models as $model) {
-        $modelClient = new ClaudeClient($apiKey, $model, 150);
+        $modelClient = new ClaudeClient($apiKey, $model);
         $response = $modelClient->sendMessage($testPrompt);
 
         $usage = $modelClient->getUsage($response);
@@ -99,10 +100,11 @@ try {
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n";
 
     $budget = 0.10; // $0.10 budget
-    $budgetCalc = new CostCalculator('claude-sonnet-4-5');
-    $client = new ClaudeClient($apiKey, 'claude-sonnet-4-5');
+    $budgetCalc = new CostCalculator('claude-sonnet-5-5');
+    $client = new ClaudeClient($apiKey, 'claude-sonnet-5-5');
 
-    echo "Budget: $" . number_format($budget, 2) . "\n\n";
+    echo "Budget target: $" . number_format($budget, 2) . "\n";
+    echo "Usage is checked after each request. The last request can exceed the target.\n\n";
 
     $tasks = [
         "Explain closures in PHP",
@@ -128,7 +130,7 @@ try {
         }
 
         echo "Task " . ($i + 1) . ": {$task}\n";
-        $response = $client->sendMessage($task, ['max_tokens' => 150]);
+        $response = $client->sendMessage($task);
         $budgetCalc->addUsageFromResponse($response);
 
         $usage = $client->getUsage($response);
@@ -147,7 +149,7 @@ try {
     echo "4. Current Pricing Reference\n";
     echo "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━\n\n";
 
-    echo "Pricing per Million Tokens (as of 2025):\n\n";
+    echo "Standard API prices in USD per million tokens for short prompts:\n\n";
     echo str_pad("Model", 35) . str_pad("Input", 12) . "Output\n";
     echo str_repeat("─", 60) . "\n";
 
@@ -188,7 +190,7 @@ try {
     echo "✓ All cost tracking examples completed successfully!\n";
     echo "\n💡 Tip: Use CostCalculator in your production code to monitor API usage!\n";
 
-} catch (\ClaudePhp\Exceptions\ErrorException $e) {
+} catch (\ClaudePhp\Exceptions\APIError $e) {
     echo "✗ API Error: {$e->getMessage()}\n";
     exit(1);
 } catch (\Exception $e) {

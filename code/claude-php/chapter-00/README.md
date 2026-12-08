@@ -30,7 +30,7 @@ composer install
 cp .env.example .env
 ```
 
-Edit `.env` and add your Anthropic API key:
+Edit `.env` and add your Anthropic API key. You can also export `ANTHROPIC_API_KEY` in your shell and skip creating `.env`.
 
 ```
 ANTHROPIC_API_KEY=sk-ant-your-actual-key-here
@@ -78,27 +78,34 @@ php examples/cost-tracking.php
 use ClaudePhp\ClaudePhp;
 
 $client = new ClaudePhp(
-    apiKey: getenv('ANTHROPIC_API_KEY')
+    apiKey: getenv('ANTHROPIC_API_KEY') ?: null
 );
 
 $response = $client->messages()->create([
-    'model' => 'claude-sonnet-4-20250514',
-    'max_tokens' => 1024,
+    'model' => 'claude-sonnet-5-5',
+    'max_tokens' => 4096,
+    'output_config' => ['effort' => 'low'],
     'messages' => [
         ['role' => 'user', 'content' => 'Hello, Claude!']
     ]
 ]);
 
-echo $response->content[0]->text;
+foreach ($response->content as $block) {
+    if ($block['type'] === 'text') {
+        echo $block['text'];
+    }
+}
 ```
+
+Sonnet 5.5 can return thinking blocks before text and rejects `temperature`, `top_p`, and `top_k`. See the [Sonnet 5.5 migration guide](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide).
 
 ### Token Usage
 
 Every API call returns token usage information:
 
 ```php
-echo "Input tokens: " . $response->usage->inputTokens . "\n";
-echo "Output tokens: " . $response->usage->outputTokens . "\n";
+echo "Input tokens: " . $response->usage->input_tokens . "\n";
+echo "Output tokens: " . $response->usage->output_tokens . "\n";
 ```
 
 ### Error Handling
@@ -108,7 +115,7 @@ Always wrap API calls in try-catch blocks:
 ```php
 try {
     $response = $client->messages()->create([...]);
-} catch (\ClaudePhp\Exceptions\ErrorException $e) {
+} catch (\ClaudePhp\Exceptions\APIError $e) {
     echo "API Error: " . $e->getMessage() . "\n";
 }
 ```
@@ -123,18 +130,12 @@ After completing this chapter:
 
 ## 📊 Cost Management
 
-Claude API pricing (as of 2025):
-
-- **Claude Sonnet 4**: $3 per million input tokens, $15 per million output tokens
-- **Claude Opus 4**: $15 per million input tokens, $75 per million output tokens
-- **Claude Haiku 4**: $0.25 per million input tokens, $1.25 per million output tokens
-
-Use the `cost-tracking.php` example to monitor your usage!
+The `cost-tracking.php` example estimates standard input and output token costs for short prompts. See [Anthropic’s API pricing](https://platform.claude.com/docs/en/about-claude/pricing) for current rates.
 
 ## 🐛 Troubleshooting
 
 ### "API key not found"
-- Ensure `.env` file exists and contains your API key
+- Set `ANTHROPIC_API_KEY` in the shell or put your key in the project’s `.env` file
 - Check that the key starts with `sk-ant-`
 
 ### "Connection timeout"

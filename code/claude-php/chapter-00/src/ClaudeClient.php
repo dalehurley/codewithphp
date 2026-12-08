@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace ClaudePhp\QuickStart;
 
 use ClaudePhp\ClaudePhp;
+use ClaudePhp\Exceptions\APIError;
 use Monolog\Logger;
 use Monolog\Handler\StreamHandler;
 
@@ -20,21 +21,18 @@ class ClaudeClient
     private Logger $logger;
     private string $model;
     private int $maxTokens;
-    private float $temperature;
 
     /**
      * Create a new Claude client instance
      *
      * @param string $apiKey Anthropic API key
-     * @param string $model Model to use (default: claude-sonnet-4-5)
+     * @param string $model Model to use (default: claude-sonnet-5-5)
      * @param int $maxTokens Maximum tokens to generate (default: 4096)
-     * @param float $temperature Sampling temperature (default: 1.0)
      */
     public function __construct(
         string $apiKey,
-        string $model = 'claude-sonnet-4-5',
-        int $maxTokens = 4096,
-        float $temperature = 1.0
+        string $model = 'claude-sonnet-5-5',
+        int $maxTokens = 4096
     ) {
         $this->client = new ClaudePhp(
             apiKey: $apiKey
@@ -42,7 +40,6 @@ class ClaudeClient
 
         $this->model = $model;
         $this->maxTokens = $maxTokens;
-        $this->temperature = $temperature;
 
         // Set up logger
         $this->logger = new Logger('claude');
@@ -56,14 +53,13 @@ class ClaudeClient
      * @param string $message The message to send
      * @param array<string, mixed> $options Additional options to override defaults
      * @return object The API response
-     * @throws ErrorException If the API request fails
+     * @throws APIError If the API request fails
      */
     public function sendMessage(string $message, array $options = []): object
     {
         $params = array_merge([
             'model' => $this->model,
             'max_tokens' => $this->maxTokens,
-            'temperature' => $this->temperature,
             'messages' => [
                 ['role' => 'user', 'content' => $message]
             ]
@@ -78,13 +74,13 @@ class ClaudeClient
             $response = $this->client->messages()->create($params);
 
             $this->logger->info('Received response from Claude', [
-                'input_tokens' => $response->usage->inputTokens,
-                'output_tokens' => $response->usage->outputTokens,
-                'stop_reason' => $response->stopReason
+                'input_tokens' => $response->usage->input_tokens,
+                'output_tokens' => $response->usage->output_tokens,
+                'stop_reason' => $response->stop_reason
             ]);
 
             return $response;
-        } catch (ErrorException $e) {
+        } catch (APIError $e) {
             $this->logger->error('Claude API error', [
                 'error' => $e->getMessage(),
                 'code' => $e->getCode()
@@ -100,7 +96,7 @@ class ClaudeClient
      * @param string $message The user message
      * @param array<string, mixed> $options Additional options
      * @return object The API response
-     * @throws ErrorException If the API request fails
+     * @throws APIError If the API request fails
      */
     public function sendWithSystem(string $systemPrompt, string $message, array $options = []): object
     {
@@ -114,14 +110,13 @@ class ClaudeClient
      * @param array<int, array<string, string>> $messages Array of message objects with 'role' and 'content'
      * @param array<string, mixed> $options Additional options
      * @return object The API response
-     * @throws ErrorException If the API request fails
+     * @throws APIError If the API request fails
      */
     public function sendConversation(array $messages, array $options = []): object
     {
         $params = array_merge([
             'model' => $this->model,
             'max_tokens' => $this->maxTokens,
-            'temperature' => $this->temperature,
             'messages' => $messages
         ], $options);
 
@@ -134,12 +129,12 @@ class ClaudeClient
             $response = $this->client->messages()->create($params);
 
             $this->logger->info('Received response from Claude', [
-                'input_tokens' => $response->usage->inputTokens,
-                'output_tokens' => $response->usage->outputTokens
+                'input_tokens' => $response->usage->input_tokens,
+                'output_tokens' => $response->usage->output_tokens
             ]);
 
             return $response;
-        } catch (ErrorException $e) {
+        } catch (APIError $e) {
             $this->logger->error('Claude API error', [
                 'error' => $e->getMessage()
             ]);
@@ -155,7 +150,14 @@ class ClaudeClient
      */
     public function extractText(object $response): string
     {
-        return $response->content[0]['text'] ?? '';
+        $text = '';
+        foreach ($response->content as $block) {
+            if ($block['type'] === 'text') {
+                $text .= $block['text'];
+            }
+        }
+
+        return $text;
     }
 
     /**
@@ -167,9 +169,9 @@ class ClaudeClient
     public function getUsage(object $response): array
     {
         return [
-            'inputTokens' => $response->usage->inputTokens,
-            'outputTokens' => $response->usage->outputTokens,
-            'totalTokens' => $response->usage->inputTokens + $response->usage->outputTokens
+            'inputTokens' => $response->usage->input_tokens,
+            'outputTokens' => $response->usage->output_tokens,
+            'totalTokens' => $response->usage->input_tokens + $response->usage->output_tokens
         ];
     }
 }
