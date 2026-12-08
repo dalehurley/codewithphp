@@ -18,7 +18,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 08 | Follows Ada’s email correction from form to database | Maps PHP Form Requests and scoped Eloquent queries to typed input, membership and editor checks | Ten implementation and fixture files match the tagged code | Tests cover persisted CRUD, stable ordering, scoped reads, and 403, 404 and 422 responses | A submitted South workspace ID left Ada’s row in the editor’s North workspace | Twenty Cargo tests pass. Chapter 9 adds a company within the same workspace |
 | 09 | Starts with Ada’s existing contact and adds an optional company | Maps a nullable Eloquent foreign key to Option and shows what workspace permission adds | Twelve implementation files match the revised chapter-09 tag | Checks the upgraded row, both company lists, persisted assignment and clearing, and contacts left after company deletion | Reproduces a rejected South assignment and checks Ada’s original North company | Chapter 10 uses the same workspace rules for the deals pipeline |
 | 10 | A $125 renewal moves through three columns | Connects an Eloquent enum cast to the Rust enum, SQLite text and React props | Eight implementation files match the checkpoint, and the enum now has the same persisted representation | Pipeline tests check saved cents, stage validation, amount bounds and viewer access | Moves North’s deal and checks that South’s original stage survives the rejected request | Chapter 11 adds tasks for follow-up work |
-| 11 | Calendar date and completion time are separate fields | Civil date example preserves the business date | Completion checks tenant and updates only incomplete rows | Test orders by due date and repeats completion without changing the timestamp | Timezone answer keeps calendar dates out of instant conversion | Tasks and completion in chapter-11 |
+| 11 | Two renewal follow-ups introduce due dates and completion times | Models due dates as calendar days and completion as an optional instant | Nine implementation files match chapter-11 | Tests cover order, invalid dates, workspace access and repeat completion | Moves the test clock from 02:00 to 04:00 UTC and checks that the first completion survives | Chapter 12 serves a scoped JSON feed |
 | 12 | Feed reuses the CRM session | Summary DTO has a distinct response purpose | Scoped, sorted pagination and explicit fields in current implementation | Feature test covers guest 401, output shape and isolation. Browser feed showed both fixture rows | Stateless guard extension needs a separate credential design | Feed in chapter-12 |
 | 13 | Editor queues a real export and sees the completed snapshot | Compiled job discovery and independent worker explained | One workspace snapshot, a bounded query and private download | Fake, direct job tests and real SQLite worker. Browser downloaded the completed export | Large dataset answer describes chunking and private storage | Queue and worker lab in chapter-13 |
 | 14 | Local release and cutover rehearsal resolve chapter 01 | Compiled target, asset and process requirements stated | Initial release, fixture reconciliation and PHP fallback ordered | Release health was 200. Actual worker output matched both PHP fixture contacts. Changed fixture returned exit 1 | Forward migration answer protects existing readers during rollback | Release exercise in chapter-14 and a link back to start |
@@ -37,7 +37,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 08 | Uses Ada’s email correction to connect validation, the editor role and workspace scope. |
 | 09 | Opens with Ada’s existing contact and the need to assign or clear her company. |
 | 10 | Follows a renewal from Prospect through Qualified to Won using the enum from Chapter 3. |
-| 11 | Distinguishes a due date from a completion time before adding tasks. |
+| 11 | Opens with a renewal quote and a call due on different calendar days. |
 | 12 | Connects the Contacts page to a predictable JSON response and Chapter 1. |
 | 13 | Connects a paginated feed to the reason for a background file export. |
 | 14 | Starts with the completed app and sets up the local cutover rehearsal. |
@@ -334,6 +334,44 @@ With the course Rust toolchain, Laravel CLI, `sqlite3`, Node, Chrome and the sit
 
 ```bash
 python3 research/laravel-rust-course/verify-chapter-10.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 11 before-and-after check
+
+The baseline is the previous draft at site commit `ad915fc` and the original task test at CRM checkpoint `chapter-11` (`ceb35aa`). I replayed the examples from the CLI-generated Chapter 2 app through Chapter 11 using Rust 1.99.0, Laravel Rust v0.1.3 and SQLite.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust and TSX blocks in Build it and Verify it | One conditional update fragment | Ten blocks covering the migration, model, handlers, page and tests |
+| Task tests | One test for due-date order and immediate repeat completion | Four tests covering stable ties, invalid dates, access rules and repeat completion with a controlled clock |
+| Deliberately seeded task faults caught | 2 of 6 in this run | 6 of 6 |
+| Learner exercise | A written question about dates and time zones | Complete at 02:00 UTC, retry at 04:00 UTC and check the response and saved timestamp |
+
+Both suites passed on the unmodified app. Each trial changed one rule in an isolated copy, ran both suites and restored the task code.
+
+| Seeded fault | Original test | Revised tests |
+| --- | --- | --- |
+| Due dates are sorted latest first | Caught | Caught |
+| Tasks with the same due date use reverse ID order | Missed | Caught |
+| The list includes tasks from both teams | Missed | Caught |
+| A viewer can complete a task | Missed | Caught |
+| Completion ignores workspace scope | Missed | Caught |
+| A retry overwrites the first completion time | Caught in this run | Caught |
+
+I also ran the original assertions with both requests held at the same instant. They passed with the flawed update in place, because the overwritten value happened to be identical. The revised exercise caught that fault using its two fixed instants. With the reference update restored, the 04:00 UTC request succeeded and left the 02:00 UTC timestamp intact.
+
+All 32 Cargo tests passed with the reference task code restored. TypeScript and the frontend build passed. A Chromium editor in Australia/Sydney created the January 15 quote before the January 12 call and saw the call first. After completing and reloading the call, it still showed Complete and 2027-01-12. A separate viewer in America/Los_Angeles saw the same date and completion state with no write controls.
+
+The site build and internal-link checks passed. Chromium checks at 390px and 1280px verified the lesson’s time-type table, worked answer and Chapter 12 link.
+
+The measurements cover reproducibility and test coverage. Measuring reader comprehension would require a learner study.
+
+With the course Rust toolchain, Laravel CLI, `sqlite3`, Node, Chrome and the site's Playwright dependency installed, replay the checks from the site checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-11.py \
   --project /path/to/your/chapter-2/laravel-rust-crm \
   --reference /path/to/reference/laravel-rust-crm
 ```
