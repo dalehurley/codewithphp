@@ -16,12 +16,13 @@ use Dotenv\Dotenv;
 
 // Load environment variables
 $dotenv = Dotenv::createImmutable(__DIR__ . '/..');
-$dotenv->load();
+$dotenv->safeLoad();
 
 // Ensure API key is set
-$apiKey = getenv('ANTHROPIC_API_KEY');
+$apiKey = getenv('ANTHROPIC_API_KEY') ?: ($_ENV['ANTHROPIC_API_KEY'] ?? '');
 if (!$apiKey) {
-    die("Error: ANTHROPIC_API_KEY not found in .env file\n");
+    fwrite(STDERR, "Set ANTHROPIC_API_KEY in the shell or in .env.\n");
+    exit(1);
 }
 
 echo "=== Claude Quick Start ===\n\n";
@@ -50,7 +51,7 @@ try {
 
     echo "✓ Success! You've made your first Claude API call.\n";
 
-} catch (\ClaudePhp\Exceptions\ErrorException $e) {
+} catch (\ClaudePhp\Exceptions\APIError $e) {
     echo "✗ API Error: {$e->getMessage()}\n";
     exit(1);
 } catch (\Exception $e) {

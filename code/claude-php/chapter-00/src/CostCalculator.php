@@ -8,34 +8,26 @@ namespace ClaudePhp\QuickStart;
  * CostCalculator - Calculate API costs from token usage
  *
  * This class helps you track and calculate the cost of using Claude API
- * based on current pricing (as of 2025).
+ * using standard Claude API token rates for the chapter examples.
  */
 class CostCalculator
 {
     /**
-     * Pricing per million tokens (as of 2025)
+     * Standard rates in USD per million tokens. Haiku 5.5 rates assume prompts of up to 100,000 tokens.
+     * @see https://platform.claude.com/docs/en/about-claude/pricing
      */
     private const PRICING = [
-        'claude-sonnet-4-5' => [
-            'input' => 3.00,
-            'output' => 15.00
+        'claude-sonnet-5-5' => [
+            'input' => 2.00,
+            'output' => 10.00
         ],
-        'claude-opus-4-1' => [
-            'input' => 15.00,
-            'output' => 75.00
+        'claude-opus-5-5' => [
+            'input' => 4.00,
+            'output' => 20.00
         ],
-        'claude-haiku-4-5' => [
-            'input' => 0.25,
-            'output' => 1.25
-        ],
-        // Legacy models
-        'claude-3-5-sonnet-20241022' => [
-            'input' => 3.00,
-            'output' => 15.00
-        ],
-        'claude-3-5-haiku-20241022' => [
-            'input' => 0.80,
-            'output' => 4.00
+        'claude-haiku-5-5' => [
+            'input' => 0.10,
+            'output' => 0.50
         ]
     ];
 
@@ -48,7 +40,7 @@ class CostCalculator
      *
      * @param string $model The Claude model being used
      */
-    public function __construct(string $model = 'claude-sonnet-4-5')
+    public function __construct(string $model = 'claude-sonnet-5-5')
     {
         $this->model = $model;
     }
@@ -75,8 +67,8 @@ class CostCalculator
     public function addUsageFromResponse(object $response): void
     {
         $this->addUsage(
-            $response->usage->inputTokens,
-            $response->usage->outputTokens
+            $response->usage->input_tokens,
+            $response->usage->output_tokens
         );
     }
 

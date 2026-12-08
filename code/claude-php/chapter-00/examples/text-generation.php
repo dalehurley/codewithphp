@@ -20,11 +20,12 @@ use Dotenv\Dotenv;
 
 // Load environment variables
 $dotenv = Dotenv::createImmutable(__DIR__ . '/..');
-$dotenv->load();
+$dotenv->safeLoad();
 
-$apiKey = getenv('ANTHROPIC_API_KEY');
+$apiKey = getenv('ANTHROPIC_API_KEY') ?: ($_ENV['ANTHROPIC_API_KEY'] ?? '');
 if (!$apiKey) {
-    die("Error: ANTHROPIC_API_KEY not found in .env file\n");
+    fwrite(STDERR, "Set ANTHROPIC_API_KEY in the shell or in .env.\n");
+    exit(1);
 }
 
 echo "=== Claude Text Generation Examples ===\n\n";
@@ -108,8 +109,7 @@ try {
     // Example 4: Product Description
     echo "Example 4: Marketing Copy\n";
     $response = $client->sendMessage(
-        "Write a compelling 2-paragraph product description for a new smart home device that learns your daily routines and automates tasks. Focus on benefits, not just features.",
-        ['max_tokens' => 500]
+        "Write a compelling 2-paragraph product description for a new smart home device that learns your daily routines and automates tasks. Focus on benefits, not just features."
     );
     displayResult(
         "Product Description",
@@ -144,7 +144,7 @@ try {
 
     echo "✓ All text generation examples completed successfully!\n";
 
-} catch (\ClaudePhp\Exceptions\ErrorException $e) {
+} catch (\ClaudePhp\Exceptions\APIError $e) {
     echo "✗ API Error: {$e->getMessage()}\n";
     exit(1);
 } catch (\Exception $e) {

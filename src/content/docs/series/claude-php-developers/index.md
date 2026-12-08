@@ -14,12 +14,13 @@ Welcome to **Claude for PHP Developers** — the comprehensive, hands-on course 
 
 Claude is Anthropic's family of state-of-the-art AI models, designed to be helpful, harmless, and honest. With capabilities including natural language understanding, code generation, vision, tool use, RAG, and advanced features like Agent Skills and Memory, Claude can transform your PHP applications into intelligent, context-aware systems that solve complex real-world problems.
 
-**Claude Model Family:**
-- **Claude Sonnet 4.5** — Balanced performance and cost, ideal for most applications (200K tokens standard, 1M tokens Beta)
-- **Claude Haiku 4.5** — Fastest and most affordable, perfect for simple tasks (200K tokens)
-- **Claude Opus 4.1** — Most capable, best for complex reasoning tasks (200K tokens)
+**Claude models used for comparison**
 
-All models support tool use, vision, streaming, structured outputs, and the latest beta features.
+- **Claude Sonnet 5.5** balances capability and speed. It powers the quick start below.
+- **Claude Haiku 5.5** is suited to high-volume tasks such as classification and extraction.
+- **Claude Opus 5.5** is suited to longer, more complex coding and reasoning tasks.
+
+Compare features and API model IDs in [Anthropic's model overview](https://platform.claude.com/docs/en/models/overview).
 
 This series is built for **expert PHP developers** who want to master AI integration. You'll learn not just how to call APIs, but how to architect AI-powered systems, optimize for cost and performance, implement RAG (Retrieval Augmented Generation), build multi-agent workflows, and deploy production-grade applications that scale.
 
@@ -166,7 +167,7 @@ Each chapter includes:
 We'll start with fundamentals (API basics, authentication, prompting), progress through core features (streaming, tools, vision), explore integration patterns (Laravel, caching, queues), and finish with advanced topics (RAG, multi-agent systems, production deployment).
 
 **Latest Features Covered:**
-This series includes coverage of Claude's newest capabilities including Agent Skills (Beta), Memory Tool (Beta), Files API (Beta), Extended Thinking, prompt caching, batch processing, citations, and the 1M token context window (Beta). We'll show you how to leverage these cutting-edge features in your PHP applications.
+This series includes coverage of Claude's newest capabilities including Agent Skills (Beta), Memory Tool (Beta), Files API (Beta), Extended Thinking, prompt caching, batch processing, citations, and long-context requests. We'll show you how to leverage these cutting-edge features in your PHP applications.
 
 ::: tip
 Build alongside each chapter instead of just reading. Understanding AI integration requires hands-on practice—implementing, testing, debugging, and iterating. Each chapter includes complete, runnable code examples.
@@ -174,47 +175,47 @@ Build alongside each chapter instead of just reading. Understanding AI integrati
 
 ## Quick Start
 
-Want to make your first Claude API call right now? Here's a 2-minute example:
+Install the community Claude PHP SDK in a new project folder and export your [Anthropic API key](https://console.anthropic.com/):
+
+```bash
+composer require claude-php/claude-php-sdk
+export ANTHROPIC_API_KEY='your-key-here'
+```
+
+Save the following as `quickstart.php`, then run `php quickstart.php`.
 
 ```php
 <?php
-require 'vendor/autoload.php';
 
 use ClaudePhp\ClaudePhp;
 
-// Initialize Claude client
-$client = new ClaudePhp(
-    apiKey: getenv('ANTHROPIC_API_KEY')
-);
+require __DIR__ . '/vendor/autoload.php';
 
-// Your first AI conversation!
+$apiKey = getenv('ANTHROPIC_API_KEY');
+if ($apiKey === false || $apiKey === '') {
+    fwrite(STDERR, "Set ANTHROPIC_API_KEY before running this script.\n");
+    exit(1);
+}
+
+$client = new ClaudePhp(apiKey: $apiKey);
+
 $response = $client->messages()->create([
-    'model' => 'claude-sonnet-4-20250514', // Claude Sonnet 4.5 - verify latest version
-    'max_tokens' => 1024,
+    'model' => 'claude-sonnet-5-5',
+    'max_tokens' => 4096,
+    'output_config' => ['effort' => 'low'],
     'messages' => [
-        ['role' => 'user', 'content' => 'Write a PHP function to calculate fibonacci numbers']
-    ]
+        ['role' => 'user', 'content' => 'Write a PHP function that generates Fibonacci numbers.'],
+    ],
 ]);
 
-// Access the generated text
-echo $response->content[0]->text;
-
-// Claude will generate a complete, working PHP function!
+foreach ($response->content as $block) {
+    if ($block['type'] === 'text') {
+        echo $block['text'];
+    }
+}
 ```
 
-**What This Does:**
-- Initializes the Anthropic PHP SDK with your API key
-- Sends a message to Claude Sonnet 4.5 (latest model)
-- Receives and displays the AI-generated PHP code
-- Ready to run—just set your `ANTHROPIC_API_KEY` environment variable!
-
-**Setup Required:**
-1. Install the Claude PHP SDK: `composer require claude-php/claude-php-sdk`
-2. Set your API key: `export ANTHROPIC_API_KEY='your-key-here'`
-3. Run the script: `php quickstart.php`
-
-**What's Next?**
-That's just the beginning. Head to [Chapter 00: Quick Start Guide](/series/claude-php-developers/chapters/00-quick-start-guide/) for a complete working example, or start comprehensive learning with [Chapter 01: Introduction to Claude API](/series/claude-php-developers/chapters/01-introduction-to-claude-api/).
+[Chapter 00: Quick Start Guide](/series/claude-php-developers/chapters/00-quick-start-guide/) includes PowerShell setup and more examples. Some later chapters use older model IDs and request options. Check [Anthropic’s Sonnet 5.5 migration guide](https://platform.claude.com/docs/en/models/sonnet-5-5/migration-guide) before running those examples against the direct API.
 
 ---
 
@@ -309,7 +310,7 @@ Master essential Claude features for production applications.
   <img src="/images/claude-php/chapter-08-thumbnail.webp" alt="Chapter 08 thumbnail" style="width: 180px; height: auto; flex-shrink: 0; border-radius: 4px;" />
   <div>
     <h4 style="margin-top: 0;"><a href="/series/claude-php-developers/chapters/08-temperature-sampling">08 — Temperature and Sampling Parameters</a></h4>
-    <p style="margin-bottom: 0;">Control response randomness and creativity with temperature, top_p, and top_k. Understand when to use deterministic outputs (low temperature) vs creative responses (high temperature). Optimize for different use cases: code generation, creative writing, data extraction.</p>
+    <p style="margin-bottom: 0;">Learn how sampling settings affect responses on models that support them. Sonnet 5.5 rejects these settings.</p>
   </div>
 </div>
 
@@ -607,21 +608,16 @@ No! This course assumes expert PHP knowledge but no AI background. We'll teach y
 We include comprehensive Laravel-specific chapters (21-25), and all examples are easily adaptable to Symfony, Slim, or standalone PHP. Most core concepts apply across all frameworks. Choose based on your project needs—all approaches are covered.
 
 **How much does Claude API cost?**
-Pricing varies by model: Haiku 4.5 (~$0.25/million tokens), Sonnet 4.5 (~$3/million tokens), Opus 4.1 (~$15/million tokens). We'll teach cost optimization throughout the series, including prompt caching, batch processing (50% savings), and intelligent model selection.
+Claude Sonnet 5.5 standard API requests cost $2 per million input tokens and $10 per million output tokens in USD. Rates vary by model and request type. See [Anthropic’s API pricing](https://platform.claude.com/docs/en/about-claude/pricing) for current rates.
 
 **Can I use Claude for commercial projects?**
 Yes! Anthropic's commercial terms allow production use. Review the [terms of service](https://www.anthropic.com/legal/terms) and follow security best practices in Chapter 36. All code examples in this series are production-ready.
-
-**What's the difference between models?**
-- **Haiku 4.5**: Fastest, most affordable (~$0.25/million tokens), great for simple tasks, 200K context
-- **Sonnet 4.5**: Balanced performance and cost (~$3/million tokens), most versatile, 200K context (1M Beta)
-- **Opus 4.1**: Most capable (~$15/million tokens), best for complex reasoning, 200K context
 
 **How do I get an API key?**
 Sign up at [console.anthropic.com](https://console.anthropic.com), add billing information, and generate an API key. We cover this step-by-step in Chapter 02, including security best practices for key management.
 
 **Is Claude better than ChatGPT for PHP apps?**
-Both are excellent. Claude excels at: longer context (200K tokens standard, 1M Beta), following instructions precisely, code generation, safety, tool use, and advanced features like Agent Skills and Memory. Choose based on your specific needs—Claude is particularly strong for complex reasoning and multi-step workflows.
+Both are excellent. Claude excels at: long-context tasks, following instructions precisely, code generation, safety, tool use, and advanced features like Agent Skills and Memory. Choose based on your specific needs—Claude is particularly strong for complex reasoning and multi-step workflows.
 
 **What about rate limits?**
 Rate limits depend on your tier and model. We cover rate limiting, queuing, retry logic with exponential backoff, and scaling strategies in Chapters 10 and 38. For high-volume applications, batch processing (Chapter 39) offers 50% cost savings.
