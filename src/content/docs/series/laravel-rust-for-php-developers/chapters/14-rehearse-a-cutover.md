@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-Chapter 1’s Rust response sent Sam to the wrong team. Now the real Rust feed is ready for rehearsal. Can North get the same response as it does in PHP, and can you restore the original if the two sides diverge? [Chapter 1 · Why Laravel Rust?](/series/laravel-rust-for-php-developers/chapters/01-why-laravel-rust/)
-
-Use the compiled app to test the feed, then switch and roll back one read path in a local rehearsal.
+Build a local release of Harbour CRM and rehearse moving one read-only endpoint from Laravel PHP to Rust. You’ll compare the contact feed with a PHP fixture, trigger a mismatch and verify that switching back restores the original response. You’ll finish by designing and testing another read-only route.
 
 ## What you’ll build
 

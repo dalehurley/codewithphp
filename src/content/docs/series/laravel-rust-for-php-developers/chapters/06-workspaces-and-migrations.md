@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-Harbour already has users. Before giving teams their own contact lists, prove that migrating the schema keeps an existing account and leaves it unassigned. Ada is the account fixture you’ll follow from the old schema into the new one.
-
-Each Harbour user can belong to one workspace, which represents their team. An assigned viewer can read its records. An editor can change them.
+Add workspaces and membership fields to a SQLite database that already contains a user. You’ll write Laravel Rust migrations, check that the same account survives the upgrade and test what happens to its workspace link when a team is removed.
 
 ## What you’ll build
 

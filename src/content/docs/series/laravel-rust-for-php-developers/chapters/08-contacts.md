@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-Ada Nguyen calls North to correct her email address. An editor can save it and a viewer on North can see it. A member of South should see only South’s contacts.
-
-Chapter 7’s signed-in user supplies the workspace and edit permission. Chapter 4’s `ContactName` takes ownership of the submitted name until it’s ready to save.
+Build a workspace-scoped contact list with Inertia forms for adding, editing and deleting records. You’ll validate requests into a Rust type, reuse `ContactName` and test that contact writes stay within the editor’s workspace.
 
 ## What you’ll build
 

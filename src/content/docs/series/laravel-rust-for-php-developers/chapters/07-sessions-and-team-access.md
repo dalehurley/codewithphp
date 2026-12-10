@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-Ada’s account survived Chapter 6’s migration and still has no workspace. If she signs in and asks for `/crm`, should Harbour send her back to login or deny access to the dashboard?
-
-Separate three decisions. The session identifies Ada, `workspace_id` selects her team, and `can_edit` grants permission to change records there.
+Build session sign-in, sign-out and a protected dashboard. You’ll learn how a Rust handler gets the signed-in user, finds their workspace and checks their edit permission. Then you’ll test what guests, unassigned users, viewers and editors can access.
 
 ## What you’ll build
 
