@@ -5,17 +5,17 @@ series: "laravel-rust-for-php-developers"
 difficulty: "Intermediate"
 ---
 
-Harbour’s sales team has a spreadsheet full of contacts. It works until two people follow up on the same deal and each thinks the other sent the quote. We’ll build **Harbour CRM**, a small app where the team can find the right person, see where a deal stands and remember what to do next.
+Harbour’s sales team shares a spreadsheet. It works until two people follow up on the same deal and each thinks the other sent the quote. You’ll build **Harbour CRM** so each team can manage its contacts, track deals and see what’s due next.
 
-If you’ve built Laravel routes, handled requests and worked with Eloquent and SQL, you’re ready. You can start with no Rust experience. We’ll use Laravel Rust on the server and React with Inertia for the screens you build.
+Bring your Laravel PHP experience with routes, validation, Eloquent and SQL. You can start with no Rust. Each chapter starts with a decision you already make in PHP and shows where it lives in the Laravel Rust app. You’ll write the backend in Rust and keep the familiar React and Inertia setup for the screens.
 
 [Start Chapter 1 · Why Laravel Rust?](/series/laravel-rust-for-php-developers/chapters/01-why-laravel-rust/)
 
 ## How to follow along
 
-Start with one request in Chapter 1. In Chapter 2 you’ll install the Laravel CLI, generate your own app and write its first status route. Keep building in that project. The deal stage you model near the start, for example, becomes the set of columns on the sales board you’ll write later.
+Follow one workspace-scoped request in Chapter 1, then generate your own app in Chapter 2 and keep adding to it. The deal stage you model early becomes a database field and a column on the board. The contact list you build becomes a JSON feed, a queued export and the feature you move in the cutover rehearsal.
 
-Write the files and changes in each lesson as you go. The GitHub tags show the finished code for reference, so you can compare your result or see how two chapters differ. This edition uses Laravel CLI 0.5.2, Laravel Rust v0.3.0, Rust 1.99.0 and SQLite.
+Write the files as you go. Use each GitHub checkpoint to compare your work. The course uses Laravel CLI 0.5.2, Laravel Rust v0.3.0, Rust 1.99.0 and SQLite. You’ll also use the `sqlite3` command from Chapter 6 and Python 3 for the final rehearsal.
 
 ## Chapters
 
@@ -42,7 +42,7 @@ Give each team a workspace and let people sign in as editors or viewers. Add con
 
 ### Take one feature from code to release
 
-Serve a page of contacts as JSON, and let a worker assemble a downloadable file. Finish by running a release build locally, comparing sample data from PHP and Rust, and rehearsing how to move a read-only endpoint and send it back to PHP.
+Prove that the contact feed returns the right rows, run the export worker, then rehearse moving that read path to Rust and switching back to PHP. Finish by applying the same checks to a deals endpoint you design yourself.
 
 - [12 · Serve a JSON contact feed](/series/laravel-rust-for-php-developers/chapters/12-json-over-http/)
 - [13 · Queue a contacts export](/series/laravel-rust-for-php-developers/chapters/13-queued-exports/)
@@ -50,7 +50,7 @@ Serve a page of contacts as JSON, and let a worker assemble a downloadable file.
 
 ## Course materials
 
-- [Harbour CRM reference code](https://github.com/dalehurley/laravel-rust-crm)
+- [Harbour CRM reference code](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-14)
 - [GitHub chapter tags](https://github.com/dalehurley/laravel-rust-crm/tags)
 - [Pinned Laravel Rust documentation](https://github.com/laravel/rust-framework/tree/v0.3.0/docs)
 - [Build a CRM with Laravel 12](/series/build-crm-laravel-12/)

@@ -6,17 +6,17 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-North has agreed on a $125 renewal. The editor adds it to Harbour’s Deals board while the paperwork is still open, moves it to Qualified, then marks it Won when the renewal is confirmed. The board should show the same amount in every column and remember the latest stage after a reload.
+North is working on a $125 renewal. The editor records it as a Prospect, moves it to Qualified once the customer confirms interest, then marks it Won when the paperwork is signed.
 
-You already defined the four stages in Chapter 3. Here you’ll use that same enum to read a saved deal, validate a stage update and decide which column shows the deal.
+The board uses the four stages you defined in Chapter 3. This time you’ll use the type across the database, the Rust model and the form.
 
 ## What you’ll build
 
-Start in your [Chapter 9 app](/series/laravel-rust-for-php-developers/chapters/09-companies/). Add a deals table, a form to create a Prospect and a board that can move deals through Prospect, Qualified, Won and Lost. Your test exercise will check that a North editor can move a North deal and that South’s saved deal stays intact.
+Add a Deals board to your Chapter 9 app. New deals start in Prospect, and editors can move them between the four stages. Verify that the board keeps the amount and saved stage after a reload. [Chapter 9 · Companies](/series/laravel-rust-for-php-developers/chapters/09-companies/)
 
 ## From Laravel PHP
 
-If you’ve cast a text column to a backed enum in Eloquent, the shape will feel familiar. In Rust, the model field is typed as `DealStage`. Laravel’s `Enum` derive uses each variant’s Serde name in the text column, so the database value `won` becomes `DealStage::Won` when read. The same name, `won`, goes to React and comes back from the stage form. [Laravel PHP enum casts](https://laravel.com/php/docs/12.x/eloquent-mutators#enum-casting) · [Laravel Rust v0.3.0 enum columns](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/models.md#enum-columns)
+An Eloquent enum cast turns a stored string into a PHP enum case. Here the model field holds `DealStage` and Laravel’s `Enum` derive uses its Serde name for storage. The string `won` becomes `DealStage::Won` when read, then goes to React as `won` for the board and form. [Laravel PHP enum casts](https://laravel.com/php/docs/12.x/eloquent-mutators#enum-casting) · [Laravel Rust v0.3.0 enum columns](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/models.md#enum-columns)
 
 | Where | Stage | Amount |
 | --- | --- | --- |
@@ -159,9 +159,9 @@ pub async fn update(
 }
 ```
 
-The create form supplies a name and a whole number of cents. The server assigns the current editor’s workspace and starts the deal in Prospect. The move form supplies just the stage. Its Rust field is `DealStage`, so an unsupported value fails validation before the handler writes anything. [Laravel Rust v0.3.0 validation](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/validation.md)
+The create form supplies a name and whole cents. The server sets the workspace and Prospect stage. The move form supplies a stage, which the typed input checks before the handler can save it. [Laravel Rust v0.3.0 validation](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/validation.md)
 
-Read the update query like an Eloquent query with two conditions. It looks up the deal ID **and** the workspace returned by `editor_workspace()`. A viewer fails the editor check with `403`. An editor gets `404` for any deal outside their workspace.
+Read the update query as an Eloquent query scoped by workspace and deal ID. The editor check returns `403` for a viewer. The scoped lookup returns `404` for a deal outside the editor’s workspace.
 
 ### 3. Connect the routes
 
@@ -411,11 +411,11 @@ Open [the local CRM](http://127.0.0.1:8000/crm). Sign in as `editor@example.test
 
 1. Create **Harbour renewal** with **12500** in the cents field. Expect **$125.00** under Prospect.
 2. Choose **qualified** in the card’s stage selector and click **Move**. Then choose **won** and move it again.
-3. Reload the page. Expect the same deal and **$125.00** in Won, with no copy of that card in Prospect or Qualified.
+3. Reload. Expect one copy of the deal, in Won, still showing **$125.00**. Stop `laravel dev` with **Ctrl+C** when you finish.
 
 ## Try it
 
-North’s editor needs to close their own renewal. South has a different renewal in Qualified. A teammate predicts that an editor can move any deal if they know its ID. Test that idea, then check both saved rows. North’s deal should move to Won and South’s should stay Qualified.
+A North editor attempts to move two renewals, one in North and one in South. Predict which request succeeds, then inspect both rows. North’s deal should advance to Won and South’s should stay Qualified.
 
 1. Append the test below to `tests/pipeline.rs`. The second redirect assertion represents the teammate’s prediction.
 
@@ -473,6 +473,6 @@ The editor’s workspace is North. The query cannot find South’s ID within Nor
 
 ## Checkpoint
 
-Keep the four pipeline tests and run `cargo test --locked`. The board supports moving between the four stages. If a future rule makes Won and Lost final, use a conditional update that checks the saved stage as part of the write, since another request may change it after a read. The checkpoint has the same app code with its original test. [Browse chapter-10](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-10) · [Compare with chapter 09](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-09...v0.3.0-chapter-10)
+Run `cargo test --locked`. You’ve used the same enum for stored values, validated input and the board. The next chapter applies a different state rule to completing a task. [Browse chapter-10](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-10) · [Compare with chapter 09](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-09...v0.3.0-chapter-10)
 
 In Chapter 11 you’ll give the team a place to record when follow-up work is due. [Continue to Chapter 11 · Tasks](/series/laravel-rust-for-php-developers/chapters/11-tasks/)

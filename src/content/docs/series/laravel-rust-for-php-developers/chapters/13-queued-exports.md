@@ -6,19 +6,19 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-In [Chapter 12](/series/laravel-rust-for-php-developers/chapters/12-json-over-http/), you built a contact feed that returns 20 rows at a time. That works well for a client browsing the feed. When someone on the sales team needs a file to take away, give them a button that asks Harbour CRM to prepare one.
+The sales team needs a single contact file to take away. The feed you built returns 20 rows per page, so give Contacts a button that asks a worker to prepare one file. [Chapter 12 · Serve a JSON contact feed](/series/laravel-rust-for-php-developers/chapters/12-json-over-http/)
 
-Imagine you click that button when Ada is the only contact. You add Zoe a moment later, and then the worker starts. Which contacts should be in the file? You’ll build the export and answer that question with a real worker and a downloaded file.
+Queue an export with Ada in the workspace. Then someone adds Zoe before the worker starts. Will the downloaded file include both?
 
 ## What you’ll build
 
-Start in the Harbour CRM app you built through Chapter 12. On Contacts, an editor will be able to queue an export. Anyone in that workspace can download its most recent completed `contacts.json`. Before the first job finishes, Contacts shows a message and the download URL returns `404`.
+Let an editor queue an export and any member of that workspace download its latest completed `contacts.json`. The download URL returns 404 until a worker has saved the first file.
 
-The JSON file uses the same four fields as the feed, `id`, `name`, `email` and `company_id`. It holds up to 500 contacts in ID order. A job that finds 501 leaves the previous download available.
+Reuse the four fields from `ContactSummary`. The worker saves up to 500 contacts in ID order. An oversized run leaves the previous file available.
 
 ## From Laravel PHP
 
-If you’ve used `ShouldQueue`, `dispatch()` and `php artisan queue:work`, you already know the handoff. In Laravel Rust, `#[derive(Queueable)]` makes the job data serialisable, and `#[job]` registers the handler from a module that the app compiles. The web process puts a workspace ID in the queue. Later, the worker takes that ID and queries SQLite. [Laravel PHP queues](https://laravel.com/php/docs/queues) · [Laravel Rust queues, v0.3.0](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/queues.md)
+In Laravel PHP a `ShouldQueue` job goes from `dispatch()` to a separate `queue:work` process. Here `#[derive(Queueable)]` serialises the job data and `#[job]` registers the handler. The payload owns a workspace ID, so the worker can query SQLite after the web request ends. [Laravel PHP queues](https://laravel.com/php/docs/queues) · [Laravel Rust queues, v0.3.0](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/queues.md)
 
 | Step | What happens in Harbour CRM |
 | --- | --- |
@@ -72,7 +72,7 @@ pub use contact_export::ContactExport;
 
 ### 2. Let the worker assemble the file
 
-Create `src/jobs/export_contacts.rs`. The job starts with an owned workspace ID. It can use that ID even after the request and its session are gone. Fetch up to 501 rows so you can tell the difference between a full 500-contact export and an oversized one. The error returns before the upsert, which preserves the last successful file.
+Create `src/jobs/export_contacts.rs`. Ask for 501 rows. That extra row tells you when the workspace exceeds the 500-contact limit. Return the error before replacing its saved file.
 
 ```rust
 use laravel::model::row;
@@ -341,7 +341,7 @@ cargo test --locked --test contact_exports
 
 ## Try it
 
-**Find out when the worker reads contacts.** Queue the export while Ada is the only contact, then add Zoe before starting the worker. Predict which names will appear in the file. This distinction matters if a team expects a download to reflect the moment they clicked the button.
+**Find out when the worker reads contacts.** You’ll queue with Ada, add Zoe with the worker stopped, then compare your prediction with the file.
 
 1. Stop `laravel dev` if it’s running because it starts a queue worker. In terminal A, from the CRM root, create a separate local SQLite database for the exercise. Use a fresh filename if you’ve already run this lab, and use the same filename in both terminals. The seeder provides the demo sign-in.
 
@@ -354,7 +354,7 @@ cargo test --locked --test contact_exports
    laravel serve --host 127.0.0.1 --port 8000
    ```
 
-2. Open `http://127.0.0.1:8000/crm/contacts` and sign in as `editor@example.test` with password `harbour-local-demo`. Add **Ada** with `ada@example.test`, then click **Queue contact export**. The page should still say **No export generated yet**. In a separate tab, open `http://127.0.0.1:8000/crm/contact-export` and verify you get a `404`. The redirect confirmed that the request queued a job. The `404` tells you there’s no completed file yet.
+2. Open `http://127.0.0.1:8000/crm/contacts` and sign in as `editor@example.test` with `harbour-local-demo`. Add **Ada** (`ada@example.test`) and click **Queue contact export**. Expect **No export generated yet**. Open `http://127.0.0.1:8000/crm/contact-export` in another tab and verify it returns 404.
 3. Back on Contacts, add **Zoe** with `zoe@example.test`. Leave the original job in the queue. Decide whether you expect the file to contain Ada alone or both names.
 4. Open terminal B in the same app directory. Use the same database and run the worker until the queue is empty.
 
@@ -373,10 +373,10 @@ The file contains Ada and Zoe, in that order. Each row has `id`, `name`, `email`
 
 </details>
 
-If the link still hasn’t appeared, confirm both terminals used the same `DATABASE_URL` and `QUEUE_CONNECTION`. After a job exhausts its attempts, `cargo run --locked -- queue:failed` in terminal B lists it.
+If the link is missing, check both terminals used the same `DATABASE_URL` and `QUEUE_CONNECTION`. In terminal B, `cargo run --locked -- queue:failed` lists jobs that have exhausted their attempts. Stop the server in terminal A when you finish.
 
 ## Checkpoint
 
 You’ve built the export in your own app. Compare your implementation with the [Chapter 13 reference](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-13) and the [diff from Chapter 12](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-12...v0.3.0-chapter-13).
 
-Next, you’ll run a local release and rehearse moving one endpoint from PHP to Rust. [14 · Rehearse a PHP-to-Rust cutover](/series/laravel-rust-for-php-developers/chapters/14-rehearse-a-cutover/)
+The worker and feed now share a contact summary and a workspace boundary. Run both from a release build in the cutover rehearsal. [Continue to Chapter 14 · Rehearse a PHP-to-Rust cutover](/series/laravel-rust-for-php-developers/chapters/14-rehearse-a-cutover/)

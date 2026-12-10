@@ -6,19 +6,19 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-On Monday morning, Harbour’s sales team opens its follow-up list. A qualified deal belongs on it. A won or lost deal is already closed. If a typo such as `"qualifed"` slips into the app, how will the code know where that deal belongs?
+A qualified deal belongs on Harbour’s follow-up list. Won and lost deals are closed. If stage values are free text, a typo such as `"qualifed"` can slip through.
 
-In Chapter 2 you wrote a struct with two named fields. Its `online` field took a `bool`, so the compiler rejected `"yes"`. This chapter uses the same idea for a business rule. A deal’s stage will have four possible values, and you’ll see what happens when the team asks for a fifth.
+Chapter 2 used `bool` to give `online` two possible values. Give a deal four possible stages and put the rule for which are closed alongside them.
 
 ## What you’ll build
 
-You’ll add a `DealStage` type to Harbour CRM and write a test that checks the label and closed flag for each stage.
+Add a `DealStage` enum and test the stored label and closed flag for all four variants.
 
 Work in the app you created with the Laravel CLI in [Chapter 2](/series/laravel-rust-for-php-developers/chapters/02-quick-start/). Open a terminal in the directory that contains `Cargo.toml`. The development server can stay stopped for this chapter.
 
 ## From Laravel PHP
 
-If you’ve used a backed enum on an Eloquent model, think of `DealStage::Qualified` as the case you work with in code and `"qualified"` as the string you might store or send. Here we’ll keep the two connected with one method, `as_str()`. Later, the database and React board will use the same four stages.
+A PHP backed enum gives you a case such as `DealStage::Qualified` and a stored string such as `'qualified'`. In this Rust enum, `as_str()` supplies that string. Chapter 10 will use the same variants in SQLite and on the React board.
 
 | Stage in Rust | Text used outside Rust | Closed? |
 | --- | --- | --- |
@@ -27,7 +27,7 @@ If you’ve used a backed enum on an Eloquent model, think of `DealStage::Qualif
 | `DealStage::Won` | `won` | Yes |
 | `DealStage::Lost` | `lost` | Yes |
 
-A struct holds several named fields at once, like the status response you built in Chapter 2. An enum value represents one of its listed variants at a time. When we add a deal model later, its name and stage will be fields on a struct, and the stage field will have the type `DealStage`. [The Rust Book on structs](https://doc.rust-lang.org/book/ch05-01-defining-structs.html) · [The Rust Book on enums](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html)
+The status struct holds an app name and a Boolean at the same time. An enum holds one variant. The deal model will be a struct whose `stage` field holds one `DealStage`. [The Rust Book on structs](https://doc.rust-lang.org/book/ch05-01-defining-structs.html) · [The Rust Book on enums](https://doc.rust-lang.org/book/ch06-01-defining-an-enum.html)
 
 ## Build it
 
@@ -88,7 +88,7 @@ Run this from the project root.
 cargo check --locked
 ```
 
-A successful check ends with a `Finished` line. Cargo uses `Cargo.toml` for the package’s settings and dependency requirements, and `Cargo.lock` for the actual versions selected. That’s the same split you know from `composer.json` and `composer.lock`. `--locked` makes Cargo stop if it would need to change the lockfile. `cargo check` asks whether the code type-checks without building the final executable. The next command runs a test to check the business rule. [The Cargo Book on the manifest and lockfile](https://doc.rust-lang.org/cargo/guide/cargo-toml-vs-cargo-lock.html) · [Cargo check reference](https://doc.rust-lang.org/cargo/commands/cargo-check.html)
+`Cargo.toml` and `Cargo.lock` play the roles of `composer.json` and `composer.lock`. The first records requirements, the second the versions selected. `--locked` requires Cargo to use those versions. A finished `cargo check` tells you the code type-checks. The test checks the business rule. [The Cargo Book on the manifest and lockfile](https://doc.rust-lang.org/cargo/guide/cargo-toml-vs-cargo-lock.html) · [Cargo check reference](https://doc.rust-lang.org/cargo/commands/cargo-check.html)
 
 ## Verify it
 
@@ -153,6 +153,6 @@ After the test passes, remove the variant, the matching arm and the test row. Th
 
 ## Checkpoint
 
-You now have a type the rest of Harbour CRM can import, a test that covers all four labels and closed flags, and your original API route. The GitHub checkpoint shows the same enum and module layout with its original unit test. Your follow-along test lives in `tests/deal_stage.rs` and checks the type from outside the library. [Browse chapter-03](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-03) · [Compare with chapter 02](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-02...v0.3.0-chapter-03)
+Keep the four-stage enum and your test. The checkpoint shows the same type and module layout with a shorter test. [Browse chapter-03](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-03) · [Compare with chapter 02](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-02...v0.3.0-chapter-03)
 
 The stage is a small value Rust can copy. A contact name owns text, so it gives us a reason to learn what copying, moving and borrowing mean. [Continue to Chapter 4 · Ownership and borrowing](/series/laravel-rust-for-php-developers/chapters/04-ownership-and-borrowing/)

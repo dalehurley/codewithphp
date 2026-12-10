@@ -6,17 +6,17 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-In [Chapter 1](/series/laravel-rust-for-php-developers/chapters/01-why-laravel-rust/) you compared two sample contact feeds and spotted a South contact in North’s list. Now you’ll build the actual feed. You’ll check that North sees the right rows and that the count used to calculate the last page also belongs to North.
+In Chapter 1 you caught Sam from South in North’s feed. Now build that feed and test how it counts rows. The number used to calculate the last page should only include North’s contacts. [Chapter 1 · Why Laravel Rust?](/series/laravel-rust-for-php-developers/chapters/01-why-laravel-rust/)
 
-The Contacts page already uses the signed-in user’s workspace. The JSON feed uses that same rule and sends four fields for each contact.
+The Contacts page already has the workspace rule. Reuse it and give each JSON row four public fields.
 
 ## What you’ll build
 
-Start with your [Chapter 11 app](/series/laravel-rust-for-php-developers/chapters/11-tasks/). Add `/crm/contacts.json` and a link to it from Contacts. Then create 21 North contacts and one South contact. The North viewer should get 20 rows on page one and one on page two, with a total of 21 on both.
+Add `/crm/contacts.json` to your Chapter 11 app. In a fresh rehearsal database, North’s 21 contacts should appear as 20 on the first page and one on the second. South’s contact shouldn’t appear, and both pages should report a total of 21. [Chapter 11 · Tasks](/series/laravel-rust-for-php-developers/chapters/11-tasks/)
 
 ## From Laravel PHP
 
-Think of an Eloquent query that filters by team and then passes its paginator to an API Resource. Here, `ContactSummary` specifies the public fields and the paginator maps each record to that summary. The JSON holds the records under `data` and exposes fields such as `current_page`, `total` and `next_page_url` alongside them. [Laravel PHP API Resources](https://laravel.com/php/docs/12.x/eloquent-resources) · [Laravel Rust v0.3.0 pagination](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/pagination.md#converting-results-to-json)
+In Laravel PHP you could scope an Eloquent query, paginate it and pass the result to an API Resource. Here `ContactSummary` defines the four public fields. Mapping the paginator applies that conversion to each row and keeps the paging information. [Laravel PHP API Resources](https://laravel.com/php/docs/12.x/eloquent-resources) · [Laravel Rust v0.3.0 pagination](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/pagination.md#converting-results-to-json)
 
 | Request | Result |
 | --- | --- |
@@ -52,7 +52,7 @@ impl From<Contact> for ContactSummary {
 }
 ```
 
-`From<Contact>` takes a model and moves four fields into the summary. Serde puts them into JSON. An unassigned company appears as `"company_id": null`. In `src/models/mod.rs`, replace the existing contact export with this one.
+Like Chapter 4’s handoff of a `String`, `From<Contact>` takes ownership and moves the fields you need. Serde writes the summary as JSON and renders an unassigned company as `null`. In `src/models/mod.rs`, replace the contact export with this one.
 
 ```rust
 pub use contact::{Contact, ContactSummary};
@@ -168,7 +168,7 @@ Expect two passing tests.
 
 ### Open both pages in the browser
 
-Run this in a separate terminal at the project root. The database override keeps the fixture separate from the app you’ve been building. Chapter 7’s seeder supplies the viewer account and its workspace.
+Stop any running `laravel dev` first. In a fresh terminal at the project root, prepare the separate database and seed its viewer. Start the server in that same terminal so it uses this fixture.
 
 ```bash
 export DATABASE_URL='sqlite://storage/app/contact-feed-rehearsal.sqlite?mode=rwc'
@@ -214,7 +214,7 @@ In that terminal run `laravel dev`. Sign in at [the local CRM](http://127.0.0.1:
 
 ## Try it
 
-The database has 22 contacts across both workspaces. A teammate expects the feed to report `total: 22`. Run this test to see what North’s viewer actually gets. Checking every returned ID will also catch a duplicate or a missing row when the two Zoes straddle the page boundary.
+The fixture has 22 contacts across both teams. Should North’s total be 22? Check the response, then compare IDs across the pages so a duplicate or a skip can’t hide behind a correct count.
 
 1. Append this test to `tests/contact_feed.rs`. The `total` assertion represents the teammate’s prediction.
 
@@ -278,6 +278,6 @@ The filter comes before pagination, so the count covers the same workspace as th
 
 ## Checkpoint
 
-Keep the three feed tests and run `cargo test --locked`. You’ve built a JSON feed that uses the CRM session and keeps the same workspace boundary as the screen. The checkpoint shows the same app code with its original test. [Browse chapter-12](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-12) · [Compare with chapter 11](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-11...v0.3.0-chapter-12)
+Run `cargo test --locked`. Keep the feed tests as the response contract you’ll come back to in the cutover. [Browse chapter-12](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-12) · [Compare with chapter 11](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-11...v0.3.0-chapter-12)
 
 In Chapter 13 you’ll reuse the workspace boundary to queue a contacts export. [Continue to Chapter 13 · Queue a contacts export](/series/laravel-rust-for-php-developers/chapters/13-queued-exports/)

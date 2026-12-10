@@ -8,7 +8,7 @@ series: "laravel-rust-for-php-developers"
 
 A teammate opens `/api/deal-stages/won` to check what Harbour means by a won deal. The response should say `"closed": true`. If they swap `won` for `ready`, there’s no such stage, so they should get a 404.
 
-You already gave Harbour four valid stages in Chapter 3. Now you’ll decide what happens when plain text from the outside world reaches that enum. The same parser will help you with an import preview where an empty cell means “use the default” and a misspelling needs someone’s attention.
+Chapter 3 defined the valid stages. Follow a request through the conversion, then reuse the parser in a CSV preview where an absent stage and a typo need different outcomes.
 
 ## What you’ll build
 
@@ -16,7 +16,7 @@ Add a stage lookup to the Harbour app you’ve been building since Chapter 2. St
 
 ## From Laravel PHP
 
-In a Laravel PHP controller you might call `DealStage::tryFrom($stage)` and send a 404 when the lookup returns `null`. Here the conversion returns a `Result`. The parser says whether it found a stage. The handler decides what that result means over HTTP. A separate `Option` tells you whether a caller supplied any input in the first place.
+A PHP controller could call `DealStage::tryFrom($stage)` and use `abort(404)` for an unknown stage. In Rust, `Result` carries the converted stage or an error. `Option` describes whether a value was supplied. You decide what each result means at the call site.
 
 | Input to the optional parser | Meaning | Result |
 | --- | --- | --- |
@@ -24,7 +24,7 @@ In a Laravel PHP controller you might call `DealStage::tryFrom($stage)` and send
 | `Some("won")` | The caller supplied a known stage. | `Ok(Some(DealStage::Won))` |
 | `Some("ready")` | The caller supplied text the parser can’t recognise. | `Err(UnknownDealStage)` |
 
-Read `Result<Option<DealStage>, UnknownDealStage>` from the outside in. First, did the operation succeed? If it did, was there a stage? That’s how an importer can default an absent value while still reporting an invalid one. [The Rust Book on Result](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html)
+Read `Result<Option<DealStage>, UnknownDealStage>` from the outside in. Did parsing succeed? If so, did the caller supply a stage? An importer can default missing data and still flag a typo. [The Rust Book on Result](https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html)
 
 ## Build it
 
@@ -94,7 +94,7 @@ route.get("/deal-stages/{stage}", stage);
 
 Follow a request for `/api/deal-stages/ready`. `Params` gives the handler the string `"ready"`. The parser returns its own error. `map_err` turns it into the 404 this lookup needs, and `?` returns it before the JSON line. Another caller, such as an importer, can use the parser and make its own decision. [Laravel Rust v0.3.0 routing guide](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/routing.md)
 
-Laravel Rust expects this handler to be async. Calling an `async fn` gives the framework a future describing the work. This handler does only a quick parse. When later chapters use `.await` on a database query, a pending query lets the runtime do other work before resuming the handler. [The Rust Book on futures and await](https://doc.rust-lang.org/book/ch17-01-futures-and-syntax.html)
+Calling the `async fn` gives the framework a future. Parsing here is synchronous. Later, `.await` on a database query lets the runtime run other ready work while the query is pending. The handler still waits for the result it needs to respond. [The Rust Book on futures and await](https://doc.rust-lang.org/book/ch17-01-futures-and-syntax.html)
 
 ## Verify it
 
@@ -157,7 +157,7 @@ Expect one passing input test and three passing API tests.
 
 ## Try it
 
-Imagine you’re previewing a CSV import before it creates any deals. A missing stage column, an empty cell or a cell with only spaces should default to `Prospect`. A cell containing `" won "` should become `Won`. A typo such as `"wno"` should still produce an error, so a teammate can correct the row before importing it.
+In a CSV preview, an absent or whitespace-only stage defaults to Prospect. `" won "` becomes Won. `"wno"` should still be an error so the importer can flag the row.
 
 1. Append this helper and test to `tests/deal_stage_input.rs`. The helper belongs in the test file for this exercise.
 
@@ -195,6 +195,6 @@ let cell = cell.map(str::trim).filter(|text| !text.is_empty());
 
 ## Checkpoint
 
-Keep the passing tests and run `cargo test --locked`. You’ve turned request text into a typed value, chosen an HTTP response for a failed lookup and reused the parser for a different caller. The GitHub checkpoint shows the same rule in `optional_stage` written with `map` and `transpose`, plus its original tests. [Browse chapter-05](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-05) · [Compare with chapter 04](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-04...v0.3.0-chapter-05)
+Keep the parser and HTTP tests. The CSV helper stays in its test file. [Browse chapter-05](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-05) · [Compare with chapter 04](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-04...v0.3.0-chapter-05)
 
-The next chapter takes `.await` to the database. You’ll give Harbour its first workspaces and store which users can edit them. [Continue to Chapter 6 · Workspaces and migrations](/series/laravel-rust-for-php-developers/chapters/06-workspaces-and-migrations/)
+The same `.await?` pattern will appear when you run schema changes and read from the database. [Continue to Chapter 6 · Workspaces and migrations](/series/laravel-rust-for-php-developers/chapters/06-workspaces-and-migrations/)

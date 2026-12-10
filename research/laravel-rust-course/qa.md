@@ -4,6 +4,33 @@
 
 Each chapter opening was reviewed against the previous lesson and its own outcome. The remaining sections were reviewed against the launch or version-matched research and the accompanying code checkpoint. The code checks used macOS arm64, Rust 1.99.0, Node 24 and SQLite. Lesson pages and exercises use fictional CRM data.
 
+## Course editorial and continuity review
+
+Reviewed all 14 chapters and the overview in order, from the first response review to the rollback and independent exercise. Compared with site commit `cc21d00`, the course went from 14,409 to 13,063 prose units, a 9.3% reduction. The count excludes fenced examples, link destinations and frontmatter. All 174 fenced examples match the previous version byte for byte.
+
+| Chapter | What the revision carries forward |
+| --- | --- |
+| 01 · Why Laravel Rust? | Establishes North’s response contract and returns to it in the feed and cutover. |
+| 02 · Quick start | Maps Composer and Artisan tasks to Cargo and the Laravel CLI, then turns the response review into a test. |
+| 03 · Rust types and Cargo | Connects PHP backed enums to the same four stages readers later persist and display. |
+| 04 · Ownership and borrowing | Gives readers a choice between borrowing text and transferring its ownership, then calls back to the contact insert. |
+| 05 · Errors, traits and async | Connects a PHP enum lookup to `Result` and `Option`, with the same async pattern readers later use for database calls. |
+| 06 · Workspaces and migrations | Introduces the account that survives an upgrade and makes the normal database handoff explicit. |
+| 07 · Sessions and team access | Maps PHP middleware and `$request->user()` to their Rust counterparts and explains that Harbour Demo represents North in browser exercises. |
+| 08 · Contacts | Follows the owned name from the form to the insert. The browser lab keeps Ada for the next lesson and tests deletion on a separate contact. |
+| 09 · Companies | Reuses Ada’s existing row and applies the same workspace condition to the contact and company lookups. |
+| 10 · Deals | Reuses the stage enum across SQLite, the Rust model and React, with a renewal that reaches Won when confirmed. |
+| 11 · Tasks | Follows the deal board with the team’s next actions. Connects PHP date casts and a `whereNull` update to Rust’s date types and retry handling. |
+| 12 · JSON contact feed | Returns to Chapter 1 and connects a scoped PHP API Resource to the Rust paginator and summary. |
+| 13 · Queued exports | Connects a PHP queued job to the Rust worker and makes the transition from the paused-worker lab to release explicit. |
+| 14 · PHP-to-Rust cutover | Closes the original feed scenario and asks readers to independently build and test an open-deals feed. |
+
+In Chromium on the Chapter 8 checkpoint, the editor saved Ada as `ada-ch09@example.test`, the viewer saw it, and deleting a separate contact left Ada in place. Chapter 9’s printed setup reused that row. Its migration preserved Ada’s ID, workspace, name and email and added a null company.
+
+A sample implementation of the final exercise passed two Laravel Rust feature tests. The North viewer received the expected two open deals and total of two. The guest request returned 401. Removing either the workspace filter or the open-stage filter made the viewer test fail. The implementation was checked in a disposable app so readers can build their own.
+
+The site build and link checks passed. Chromium at 390px and 1280px verified all 14 chapters, the 13 forward links, the Ada handoff and the independent exercise. The course overview and all 14 mirrored Pages were read back and checked against the editorial changes.
+
 ## Laravel Rust v0.3.0 compatibility
 
 On 10 December 2026, Laravel CLI 0.5.2 generated the v0.3.0 starter. The course pins the v0.3.0 framework crate with SQLite and uses Rust 1.99.0. The 14 `v0.3.0-chapter-NN` reference tags each have a lockfile that resolves the same framework version. [CLI release](https://github.com/laravel/cli-releases/releases/tag/v0.5.2) · [Framework upgrade guide](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/upgrade.md) · [Final checkpoint](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-14)

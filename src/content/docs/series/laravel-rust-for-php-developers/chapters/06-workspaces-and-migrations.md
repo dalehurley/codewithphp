@@ -6,9 +6,9 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-Ada already has a Harbour account. Her team is about to get a shared contact list, but nobody has assigned her to a team yet. When we upgrade the database, Ada’s account should still exist. The upgrade should leave her workspace empty and her edit flag off.
+Harbour already has users. Before giving teams their own contact lists, prove that migrating the schema keeps an existing account and leaves it unassigned. Ada is the account fixture you’ll follow from the old schema into the new one.
 
-A workspace is the team whose records a user works with. Harbour gives each user at most one workspace. The database stores that link and a separate edit flag. In Chapter 7 the app will check both when a user signs in.
+Each Harbour user can belong to one workspace, which represents their team. An assigned viewer can read its records. An editor can change them.
 
 ## What you’ll build
 
@@ -18,14 +18,14 @@ Use the SQLite setup from Chapter 2 and run the commands from the directory cont
 
 ## From Laravel PHP
 
-You already know the shape from a Laravel PHP migration. Create a table, then use the schema builder to add a foreign key to the existing users table. `laravel migrate` plays the role of `php artisan migrate`. Laravel Rust compiles the migration functions into the app and runs them in filename order. The starter already declares them at module level in `src/app.rs` with `laravel::db::migrations!(fn migrations = "database/migrations");`. A migration has one forward `migrate` function. Once it has run in a shared environment, make the next change in a new migration. [Laravel PHP migrations](https://laravel.com/php/docs/12.x/migrations) · [Laravel Rust v0.3.0 migrations](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/migrations.md)
+`laravel migrate` plays the role of `php artisan migrate`. The schema builder still adds tables and foreign keys. In Rust, `src/app.rs` registers the migration files with `laravel::db::migrations!(fn migrations = \"database/migrations\");`. Each file supplies a forward `migrate` function, and the app runs them in filename order. After shipping a migration to a shared database, put later schema changes in a new file. [Laravel PHP migrations](https://laravel.com/php/docs/12.x/migrations) · [Laravel Rust v0.3.0 migrations](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/migrations.md)
 
 | Column | Rule in Harbour |
 | --- | --- |
 | `users.workspace_id` | `NULL` means the account has no team. A populated ID must point to a workspace that exists. |
 | `users.can_edit` | Defaults to false. An assigned member can view the workspace and needs an explicit true flag to edit. |
 
-The schema stores these facts. The next chapter teaches the request handler to use them.
+Chapter 7 will use these columns for access checks after sign-in.
 
 ## Build it
 
@@ -185,7 +185,7 @@ Expect two passing tests. The first shows that a user can remain unassigned, joi
 
 ## Try it
 
-Harbour is retiring its North workspace. The people who belonged to it will need their accounts when they move to another team. Your job is to prove that removing North clears their old workspace link and leaves the account in place.
+When North is retired, its user accounts must survive so they can be assigned to another team. Prove that deleting the workspace clears the membership link.
 
 1. Append this test to `tests/workspaces.rs`.
 
@@ -221,6 +221,6 @@ The model sends a delete to SQLite. The foreign key’s `ON DELETE SET NULL` act
 
 ## Checkpoint
 
-Keep the three workspace tests and run `cargo test --locked`. You’ve checked an upgrade against an existing account and tested what the database will allow after the upgrade. The GitHub checkpoint has the same migrations and models with the original, smaller test. [Browse chapter-06](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-06) · [Compare with chapter 05](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-05...v0.3.0-chapter-06)
+Run `cargo test --locked` and keep the three workspace tests. Check that you ran the upgrade against your normal local database too. Chapter 7 seeds that database. [Browse chapter-06](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-06) · [Compare with chapter 05](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-05...v0.3.0-chapter-06)
 
 Next, you’ll connect these fields to the signed-in user so the app can decide whose records to show and who can edit them. [Continue to Chapter 7 · Sessions and team access](/series/laravel-rust-for-php-developers/chapters/07-sessions-and-team-access/)

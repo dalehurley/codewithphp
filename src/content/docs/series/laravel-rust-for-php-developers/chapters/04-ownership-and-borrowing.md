@@ -8,17 +8,17 @@ series: "laravel-rust-for-php-developers"
 
 Someone pastes `"  Ada Nguyen  "` into Harbour’s contact form. We want to save `"Ada Nguyen"` and leave the space between the names alone. In Laravel PHP you might write `$cleaned = trim($submitted);` and pass the result to Eloquent.
 
-Chapter 3’s deal stages were small values Rust could copy. This time we’re working with a `String`, which owns a buffer of text. You’ll follow that text from the form to the point where it’s ready to save. Then you’ll build a test for an import preview that needs to show the original and cleaned names side by side.
+You could pass Chapter 3’s stage by value and keep using it because `DealStage` implements `Copy`. A `String` owns a text buffer. In this chapter you’ll decide when a caller should read that text, edit it or hand it off.
 
 ## What you’ll build
 
-Add a `ContactName` type to the app you built in [Chapter 3](/series/laravel-rust-for-php-developers/chapters/03-rust-types-and-cargo/). You’ll write a test that reads the submitted text, trims it and takes the cleaned string out. Chapter 8 uses those same steps in the contact form.
+Add `ContactName` to your Chapter 3 app. Trim a submitted name and test an import preview that needs both the original and cleaned text. In Chapter 8 you’ll use the cleaned value in an insert. [Chapter 3 · Rust types and Cargo](/series/laravel-rust-for-php-developers/chapters/03-rust-types-and-cargo/)
 
 Open a terminal in the directory that contains `Cargo.toml`. The server and database can stay stopped.
 
 ## From Laravel PHP
 
-Imagine three calls in a form handler. One displays the name, one cleans it and one takes the finished name to save. In Rust, the method signature tells you what the caller gives each one.
+PHP’s `trim($submitted)` returns cleaned text while you keep using `$submitted`. In Rust, the signature tells you what stays available after a call. Borrow with `&str` when all you need is to read text. Pass an owned `String` when the receiving code is going to keep it.
 
 | Signature | What happens to the name |
 | --- | --- |
@@ -26,7 +26,7 @@ Imagine three calls in a form handler. One displays the name, one cleans it and 
 | `trim_in_place(&mut self)` | Borrows the contact name exclusively so it can change the stored string. The caller can use the name again after the borrow ends. |
 | `into_string(self) -> String` | Takes ownership of the contact name and returns its string. The caller can use the returned string. |
 
-A `String` owns its text. Passing one by value moves ownership, so the old variable can no longer be used. A `&str` is a read-only view of text that lives somewhere else. The `&` in PHP’s `$alias =& $name` makes two names refer to the same variable. In Rust, a shared borrow lets you read the value for as long as you need that borrow, and access that can change the value must wait until you’re done using it. [The Rust Book on ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html) · [The Rust Book on borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html) · [PHP manual on references](https://www.php.net/manual/en/language.references.whatdo.php)
+Passing a `String` by value moves its ownership. A `&str` reads text owned elsewhere. PHP’s `$alias =& $name` makes two names refer to one variable. A Rust shared borrow permits reads while the borrow is in use, and a mutable borrow needs exclusive access. [The Rust Book on ownership](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html) · [The Rust Book on borrowing](https://doc.rust-lang.org/book/ch04-02-references-and-borrowing.html) · [PHP manual on references](https://www.php.net/manual/en/language.references.whatdo.php)
 
 ## Build it
 
@@ -113,7 +113,7 @@ To see what moving does, add `assert_eq!(name.as_str(), expected);` just below `
 
 ## Try it
 
-Harbour’s import preview needs to display the original and cleaned names side by side so a teammate can see what will change. Your job is to keep both values available **after** trimming. First you’ll see what happens if the preview keeps a borrowed view of the original.
+The import preview shows what a row said before cleaning and what would be saved. Keep both names after the trim. Start by borrowing the original.
 
 1. Append this second test to `tests/contact_name.rs`.
 
@@ -150,6 +150,6 @@ If you only needed to inspect the original first, you could move its assertion a
 
 ## Checkpoint
 
-Keep both passing tests. You’ve moved a submitted string in, borrowed it to read and edit, and moved it back out to save. The GitHub checkpoint has the same type and a shorter unit test. Use it to compare your implementation. [Browse chapter-04](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-04) · [Compare with chapter 03](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-03...v0.3.0-chapter-04)
+Keep both tests. When you build Contacts, the value handed to the insert will come from `into_string()`. [Browse chapter-04](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-04) · [Compare with chapter 03](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-03...v0.3.0-chapter-04)
 
-A contact name can be cleaned and saved. In Chapter 5 you’ll handle text that might be missing or invalid, using the deal stages from Chapter 3. [Continue to Chapter 5 · Errors, traits and async](/series/laravel-rust-for-php-developers/chapters/05-errors-traits-and-async/)
+Next you’ll reuse the idea of converting input at the boundary. This time it’s a stage supplied in a URL or CSV row. [Continue to Chapter 5 · Errors, traits and async](/series/laravel-rust-for-php-developers/chapters/05-errors-traits-and-async/)

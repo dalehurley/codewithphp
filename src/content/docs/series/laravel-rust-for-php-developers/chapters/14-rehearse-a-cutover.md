@@ -6,27 +6,27 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-In [Chapter 1](/series/laravel-rust-for-php-developers/chapters/01-why-laravel-rust/), you caught a contact from South in North’s feed. Now imagine the Harbour team is ready to move that one read-only endpoint to Rust. Before switching it, you want to know two things. Will North still get the same response? Can you switch back if the new response changes unexpectedly?
+Chapter 1’s Rust response sent Sam to the wrong team. Now the real Rust feed is ready for rehearsal. Can North get the same response as it does in PHP, and can you restore the original if the two sides diverge? [Chapter 1 · Why Laravel Rust?](/series/laravel-rust-for-php-developers/chapters/01-why-laravel-rust/)
 
-You’ll run the CRM you built in release mode. Then you’ll check an actual Rust response against a PHP fixture, switch the rehearsal to Rust, and make a small change that forces you to switch back.
+Use the compiled app to test the feed, then switch and roll back one read path in a local rehearsal.
 
 ## What you’ll build
 
-Start in the app you built through [Chapter 13](/series/laravel-rust-for-php-developers/chapters/13-queued-exports/). You’ll use three terminals for the web server, the queue worker and the comparison commands. The fictional North and South contacts go into a fresh SQLite database.
+Start in your Chapter 13 app. Set aside three terminals for the server, the worker and the comparison commands. Use a fresh SQLite database, plus Python 3 and `sqlite3`. [Chapter 13 · Queue a contacts export](/series/laravel-rust-for-php-developers/chapters/13-queued-exports/)
 
-The PHP side of the rehearsal is a saved response for North. The Rust side is the JSON you capture from the signed-in release app. A local text file selects which saved response your rehearsal serves. In the rollout you’re modelling, PHP still handles writes and sessions. You can practise the decision in your own app with Python 3 and `sqlite3`.
+A saved PHP response represents the current read path. Capture the Rust response from the signed-in release app. A local file selects which response to show as you practise the switch. In the rollout this models, PHP still owns writes and sessions.
 
 ## From Laravel PHP
 
-The checks will feel familiar if you’ve shipped a Laravel PHP app. Apply migrations, build the frontend and check the app and worker. Here, Cargo builds the Rust code and migrations into a release binary. Run it from the project root so it can read its assets and views. Start the worker with that same binary so it runs the matching job code. [Laravel Rust deployment guide, v0.3.0](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/deployment.md)
+A Laravel PHP release needs migrations, frontend assets and working web and queue processes. Run the same checks here. Cargo compiles the app and its migrations into a release binary, which still reads assets and views from the project root. Run the worker with the same binary. [Laravel Rust deployment guide, v0.3.0](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/deployment.md)
 
-The data check has two parts. Chapter 13’s **download** is a file of contacts. Compare who’s in the file by email and name. Chapter 12’s **feed** has an HTTP contract too. North must get the right contacts, in order, with the fields and pagination the caller expects. An export can match while the HTTP feed still breaks a client.
+Check the export by matching emails and names. For the feed, check the fields, row order, pagination and workspace the caller expects. Two exports can agree while their paginated feeds differ.
 
 ## Build it
 
 ### 1. Prepare a clean release rehearsal
 
-Stop any development server or Vite process for this app. From the project root in terminal A, use a fresh database filename. If you repeat the exercise, pick a new name in both terminal blocks below. The app uses the local key in your Chapter 2 `.env`.
+Stop Chapter 13’s server and any Vite process for this app. In terminal A at the project root, point the release at a fresh database. If you repeat the lab, update the filename in both terminal blocks. Keep the app key from Chapter 2.
 
 ```bash
 export APP_ENV=local
@@ -286,7 +286,7 @@ While still signed in, use **Contact feed (JSON)** on Contacts to look at the re
 })();
 ```
 
-Check the captured response in terminal C. Expect `Feed matches PHP for North.`.
+The check in terminal C should print `Feed matches PHP for North.`
 
 ```bash
 python3 exercises/cutover/feed.py check
@@ -296,9 +296,9 @@ python3 exercises/cutover/feed.py check
 
 ### Switch to Rust, then switch back
 
-Your rule for this rehearsal is simple. If the Rust feed fails the comparison, return the read path to PHP. Imagine someone saw unexpected contacts shortly after you switched. Can you return the original response without touching the database?
+Switch only after the Rust feed matches the PHP fixture. If the check fails after switching, return the read path to PHP and verify the restored response.
 
-1. Select the PHP fixture and save exactly what the rehearsal serves. Expect `Serving PHP in this rehearsal.`.
+1. Select the PHP fixture and save the response. The command prints `Serving PHP in this rehearsal.`
 
    ```bash
    printf '%s\n' php > exercises/cutover/active-source
@@ -332,14 +332,22 @@ Your rule for this rehearsal is simple. If the Rust feed fails the comparison, r
 <details>
 <summary>Check your answer</summary>
 
-The first check passed with Ada and Zoe. The second failed because the Rust response now included Rae. Switching the selection back served the original PHP response byte for byte, while Rae’s row was still in the Rust database. You rolled back a read decision. In the rollout this models, PHP writes and sessions continue throughout, and any schema both apps need stays available through the rollback window.
+The two-contact response passed. Adding Rae changed Rust’s response and made the check fail. Switching back restored the PHP fixture byte for byte while Rae’s row stayed in Rust. For a real pilot, keep both apps’ required schema available through the rollback window.
 
 </details>
 
 ## Checkpoint
 
-You started this course by spotting one extra name. You’ve now run a release that serves the feed, tested the response as a caller would, and rehearsed falling back when the data diverged.
+In Chapter 1 you spotted a contact in the wrong response. You can now build the scoped route, test its contract, run it in a release and explain when to switch back.
 
 [Browse the completed rehearsal on GitHub](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-14) · [Compare with Chapter 13](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-13...v0.3.0-chapter-14)
+
+### Build one more read path
+
+In a branch of your own app, add `GET /crm/deals/open.json`. Start with the contact feed in Chapter 12 and the `DealStage` rules from Chapters 3 and 10. Decide which fields to expose, then scope by workspace and open stage before paginating.
+
+Write a feature test that proves a North viewer sees North’s Prospect and Qualified deals. Include a North deal in Won, a North deal in Lost and a South deal in Prospect. Check the exact returned IDs and the total. Add a guest JSON request that returns 401.
+
+Once it passes, pick a read-only route in a Laravel PHP app you know. Write down who can call it, which rows it may return and what you’d check before switching callers. Define that contract first, then build the Rust handler, verify the response and rehearse the fallback.
 
 [Return to the course overview](/series/laravel-rust-for-php-developers/)

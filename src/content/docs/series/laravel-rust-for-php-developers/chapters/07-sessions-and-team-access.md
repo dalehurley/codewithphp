@@ -6,9 +6,9 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-Chapter 6 showed Ada’s account surviving a migration. She still has no team. Now suppose she signs in and opens `/crm`. Harbour knows who she is, but it has no workspace to show her yet. Once she joins North as a viewer, she can see that team’s dashboard. An editor on the same team has permission to change its records.
+Ada’s account survived Chapter 6’s migration and still has no workspace. If she signs in and asks for `/crm`, should Harbour send her back to login or deny access to the dashboard?
 
-Those are three separate decisions. The session identifies Ada. Her `workspace_id` determines which team she belongs to. Her `can_edit` flag controls editing within that team.
+Separate three decisions. The session identifies Ada, `workspace_id` selects her team, and `can_edit` grants permission to change records there.
 
 ## What you’ll build
 
@@ -16,7 +16,7 @@ Start with the app you built in [Chapter 6](/series/laravel-rust-for-php-develop
 
 ## From Laravel PHP
 
-Think of the `auth` middleware that protects an ordinary Laravel PHP route. The signed-in user is available from the request, and an app check decides whether that user can access the resource. The Rust starter already registers a session guard for `User` in `src/app.rs`. On a protected route, the `Authenticated<User>` argument gives the handler that user. [Laravel PHP authentication](https://laravel.com/php/docs/12.x/authentication) · [Laravel Rust v0.3.0 authentication](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/authentication.md)
+In Laravel PHP, `auth` guards a route and `$request->user()` gives you the signed-in user. The Rust route uses `Authenticate` middleware and the handler takes `Authenticated<User>`. The starter wires up the session guard in `src/app.rs`. Your membership and editor checks decide what that account can do. [Laravel PHP authentication](https://laravel.com/php/docs/12.x/authentication) · [Laravel Rust v0.3.0 authentication](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/authentication.md)
 
 | Who opens `/crm` | What Harbour should do |
 | --- | --- |
@@ -47,7 +47,7 @@ impl User {
 }
 ```
 
-A viewer can pass `require_workspace()`. A write handler will use `editor_workspace()` and scope its query to the ID it gets back. Both helpers require a workspace, so an edit flag by itself can't give an unassigned account team access.
+`require_workspace()` gives viewers and editors a team ID for reads. Write handlers will use `editor_workspace()` and scope their updates to that ID. An account needs a workspace even if its edit flag is true.
 
 Create `src/http/handlers/dashboard.rs`.
 
@@ -122,7 +122,7 @@ pub async fn destroy(auth: Auth<User>, inertia: Inertia) -> laravel::Result<Redi
 }
 ```
 
-Read `store` like a Laravel PHP login action. First it checks the limit for this email and client IP. It validates the credentials through the session guard, counts a failed attempt and clears the counter on success. `Redirect::intended` takes a successful user to the page they originally requested, or to the dashboard by default. The `login` marker identifies the page to send guests to.
+`store` rate-limits attempts by email and client IP. A failed sign-in counts toward the limit. A successful sign-in clears it and `Redirect::intended` returns the user to the requested page or the dashboard. The `login` marker supplies the guest redirect.
 
 ### 3. Connect the handlers to web routes
 
@@ -242,7 +242,7 @@ export default function Dashboard({ workspace, can_edit }: { workspace: string; 
 
 ### 5. Create two local demo users
 
-Replace the starter seeder in `database/seeders/mod.rs` with this code. It runs only in the local environment, creates the demo workspace if needed, and leaves existing demo users in place on subsequent runs.
+Replace `database/seeders/mod.rs` with this local-only seeder. **Harbour Demo** represents North in the browser exercises. Re-running the seeder keeps the same demo users.
 
 ```rust
 use laravel::db::seeder;
@@ -365,7 +365,7 @@ Visit [the dashboard](http://127.0.0.1:8000/crm). As a guest you should land on 
 
 ## Try it
 
-Ada can now sign in, but her workspace is still empty. A teammate expects the dashboard to send Ada back to login. Write a test to find out what actually happens. Use a fresh Ada fixture in the test database to represent the account you migrated in Chapter 6.
+Recreate Ada’s unassigned account in the isolated test database. Predict whether the dashboard will redirect or return 403, then use the response to identify which access check stopped it.
 
 1. Append this test to `tests/team_access.rs`. The last assertion captures your teammate’s prediction.
 
@@ -401,6 +401,6 @@ Ada is already signed in. The request reaches the dashboard, and `require_worksp
 
 ## Checkpoint
 
-Keep the four team-access tests and run `cargo test --locked`. Your app can identify a signed-in user, resolve their team and decide whether they can edit. The GitHub checkpoint shows the same application code with its original tests. [Browse chapter-07](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-07) · [Compare with chapter 06](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-06...v0.3.0-chapter-07)
+Keep the four passing team-access tests and the seeded local accounts. You’ll reuse the editor and viewer to check real writes in Contacts. [Browse chapter-07](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-07) · [Compare with chapter 06](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-06...v0.3.0-chapter-07)
 
 In Chapter 8 you’ll use those server checks to show a team’s contacts and protect the actual create, update and delete requests. [Continue to Chapter 8 · Contacts](/series/laravel-rust-for-php-developers/chapters/08-contacts/)

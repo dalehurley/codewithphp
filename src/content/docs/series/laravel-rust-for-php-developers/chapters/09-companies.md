@@ -6,17 +6,17 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-Ada’s contact record already exists. North has just learned that she works for Northwind Studio. Harbour needs to record that connection, keep the contact when the company is unknown, and let an editor clear the connection if Ada leaves. A company in South belongs to a different team’s list.
+North learns that Ada works for Northwind Studio. Her contact already exists, so the upgrade needs to preserve it while giving an editor a place to record her company.
 
-In Chapter 8 the editor’s session supplied the workspace for every contact write. Here you’ll use that same workspace twice, first to find the contact and then to check the company being assigned.
+Chapter 8 scoped the contact lookup to the editor’s workspace. Now the company lookup needs that same scope.
 
 ## What you’ll build
 
-Start in your [Chapter 8 app](/series/laravel-rust-for-php-developers/chapters/08-contacts/). Save a demo contact before the upgrade, add the Companies page, then assign and clear a company on that same contact. Use the SQLite setup from Chapter 2 and the `sqlite3` command-line tool from Chapter 6. Run commands from the project root.
+Work in the app and SQLite database from Chapter 8. Record Ada’s ID before adding the company link, then check that the same row survives. You’ll also use `sqlite3` to check the saved data. [Chapter 8 · Contacts](/series/laravel-rust-for-php-developers/chapters/08-contacts/)
 
 ## From Laravel PHP
 
-Think of a nullable `company_id` on an Eloquent contact. Rust represents the same field as `Option<i64>`. A selected ID becomes `Some(id)`, while the form’s **No company** choice sends `null`, which becomes `None`. The foreign key checks that a populated ID exists. The handler also checks that it belongs to the editor’s workspace. [Laravel Rust v0.3.0 model relationships](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/model-relationships.md) · [SQLite foreign keys](https://www.sqlite.org/foreignkeys.html)
+In an Eloquent form you might save an optional `company_id`. The Rust input and model use `Option<i64>`. A selected ID is `Some(id)`, and clearing the field sends `null`, which becomes `None`. SQLite checks that the company exists. Tying the lookup to the editor’s workspace checks that the editor can use it. [Laravel Rust v0.3.0 model relationships](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/model-relationships.md) · [SQLite foreign keys](https://www.sqlite.org/foreignkeys.html)
 
 | Situation | What happens to Ada’s company |
 | --- | --- |
@@ -30,7 +30,7 @@ Think of a nullable `company_id` on an Eloquent contact. Rust represents the sam
 
 ### 1. Save Ada before changing the schema
 
-Use your local course database. The first command seeds the demo workspace from Chapter 7. The SQL adds one sample contact if it’s missing and displays the row you’ll check after the migration.
+Use the local course database. If you left Ada at `ada-ch09@example.test` in Chapter 8, the SQL displays that row. If you skipped the browser check, it creates the sample contact first.
 
 ```bash
 laravel db:seed
@@ -284,7 +284,7 @@ async fn validate_company(id: Option<i64>, workspace: i64) -> laravel::Result<()
 }
 ```
 
-Follow `company_id` through `update`. The handler scopes the contact lookup, checks a supplied company with the same workspace ID, and includes the field in the database update. A form can display a new option immediately, so reload after saving to check that the database recorded it. The edit form submits the name, email and company each time.
+Follow `company_id` through `update`. It checks the contact and company with the same workspace ID, then saves both the submitted contact fields and the selected company.
 
 ### 5. Add the Companies page and contact selector
 
@@ -564,15 +564,15 @@ Expect three passing tests. The deletion runs only inside the test database.
 
 ### Assign and clear a company in the browser
 
-Run `laravel dev` and sign in at [the local CRM](http://127.0.0.1:8000/crm) as `editor@example.test` with `harbour-local-demo`. Open **Companies** and add **Northwind Studio**. Return to **Contacts** and locate the Ada with email `ada-ch09@example.test`.
+Run `laravel dev`. Sign in as `editor@example.test` with `harbour-local-demo`, add **Northwind Studio** under **Companies**, then return to the Ada contact with `ada-ch09@example.test`. [Local CRM](http://127.0.0.1:8000/crm)
 
 1. Expect **No company** on Ada’s card.
 2. Select **Northwind Studio**, save and reload. Expect the company shown on the card and selected in the form.
-3. Select **No company**, save and reload again. Expect an empty selection and **No company** on the card.
+3. Select **No company**, save and reload. Expect **No company** again. Stop `laravel dev` with **Ctrl+C** when you finish.
 
 ## Try it
 
-North’s Ada already belongs to Northwind Studio. Someone on the team thinks any company ID will work as long as its row exists. Use a test with a real South company to check that prediction. Verify the response and reload Ada from the database to check that her North assignment survived.
+An editor assigns Ada to a company in South. The ID exists. Will the update succeed? Check both the response and the saved company so you can tell whether the rejected write preserved Ada’s Northwind Studio link.
 
 1. Append this test to `tests/companies.rs`. The redirect assertion represents the prediction that the update will succeed.
 
@@ -617,6 +617,6 @@ The South company exists, but the query looks for that ID **in North**. The hand
 
 ## Checkpoint
 
-Keep the four company tests and run `cargo test --locked`. You now have an optional company link that survives an upgrade, respects workspace scope, and can be set or cleared through the form. The checkpoint has the same app code with its original test. [Browse chapter-09](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-09) · [Compare with chapter 08](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-08...v0.3.0-chapter-09)
+Run `cargo test --locked`. Keep the tests that check Ada’s assignment survives both a schema upgrade and a rejected write. [Browse chapter-09](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-09) · [Compare with chapter 08](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-08...v0.3.0-chapter-09)
 
-In Chapter 10 you’ll build a deal pipeline using the stage type you wrote earlier. [Continue to Chapter 10 · Deals](/series/laravel-rust-for-php-developers/chapters/10-deals/)
+North can record who works where. Next the team needs a place to track its sales, using the stage type you wrote in Chapter 3. [Continue to Chapter 10 · Deals](/series/laravel-rust-for-php-developers/chapters/10-deals/)

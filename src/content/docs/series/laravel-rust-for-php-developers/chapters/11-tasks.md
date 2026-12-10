@@ -6,9 +6,9 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-North’s renewal is in Won, but there’s still work to do. The editor adds **Send renewal quote** for January 15, then adds **Call Ada** for January 12. When the team opens Tasks, the call should come first.
+Deals tells North where a renewal stands. Tasks tells the team what to do next. They need to call Ada on January 12 and send a quote for another renewal on January 15. The call should appear first even if the quote was entered first.
 
-The due date tells everyone which day the work is due. Completion records the instant someone finished the call. If the editor sends that completion request again two hours later, the first completion time should still be there.
+When someone completes the call, record when it happened. A retry two hours later should preserve that first completion time.
 
 ## What you’ll build
 
@@ -16,7 +16,7 @@ Start in your [Chapter 10 app](/series/laravel-rust-for-php-developers/chapters/
 
 ## From Laravel PHP
 
-Think of a Laravel model with a date column for a due date and a nullable datetime column for completion. In Rust the types make that difference explicit. The browser can display the date string directly. Treating it as midnight in a time zone could show the previous day elsewhere. [Laravel Rust v0.3.0 time guide](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/time.md) · [HTML date input](https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date))
+In Laravel PHP you might cast `due_on` to a date and `completed_at` to a datetime. Here `civil::Date` stores a calendar day, and `Option<Timestamp>` stores an optional instant. The browser can display a calendar day directly, without converting it from midnight in a time zone. [Laravel Rust v0.3.0 time guide](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/time.md) · [HTML date input](https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date))
 
 | Field | Rust type | Meaning |
 | --- | --- | --- |
@@ -149,7 +149,7 @@ pub async fn store(Authenticated(user): Authenticated<User>, Params(id): Params<
 }
 ```
 
-The first query looks for the task inside the editor’s workspace. The update adds one more condition, `completed_at IS NULL`. If the task exists and is already complete, the update changes zero rows and the request still redirects successfully. Keeping that condition in the update also protects the first timestamp when two completion requests overlap. [Laravel Rust v0.3.0 query builder](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/queries.md)
+The first query finds the task in the editor’s workspace. Read `completed_at IS NULL` on the update as a Laravel query builder `whereNull` condition. It makes a retry change zero rows and keeps the first timestamp even when requests overlap. [Laravel Rust v0.3.0 query builder](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/queries.md)
 
 In `src/http/handlers/mod.rs`, add `pub mod task_completions;` and `pub mod tasks;` above `pub mod welcome;`. Update the handlers import in `src/routes/web.rs`.
 
@@ -345,11 +345,11 @@ Sign in at [the local CRM](http://127.0.0.1:8000/crm) as `editor@example.test` w
 
 1. Add **Send renewal quote** for `2027-01-15`, then **Call Ada** for `2027-01-12`. Expect **Call Ada** first.
 2. Mark **Call Ada** complete and reload. Expect **Complete** and `2027-01-12` on the same card.
-3. In a separate browser session set to another time zone, open Tasks as `viewer@example.test` with the same demo password. The date and completion label should match the editor’s view.
+3. In a private window, open Tasks as `viewer@example.test` with the same password. Check the call’s date and completion label, and confirm the quote has no completion button for the viewer. Stop the dev processes with **Ctrl+C**.
 
 ## Try it
 
-Two hours after completing **Call Ada**, the editor’s client sends the completion request again. A teammate expects the second request to replace the stored time. Use two fixed times so you can check that prediction without waiting.
+The client repeats the completion request two hours after the editor finished calling Ada. Use the test clock as you would use time travel in a Laravel PHP test. Which time survives in the database?
 
 1. Append this test to `tests/tasks.rs`. The last assertion expresses the teammate’s prediction.
 
@@ -397,6 +397,6 @@ At 04:00 UTC the task still exists, so the retry succeeds. Its completion column
 
 ## Checkpoint
 
-Keep the four task tests and run `cargo test --locked`. The team can now schedule workspace follow-ups by calendar day and safely repeat completion. The checkpoint has the same app code with its original test. [Browse chapter-11](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-11) · [Compare with chapter 10](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-10...v0.3.0-chapter-11)
+Run `cargo test --locked` and keep the four task tests. The workspace can now track contacts, deals and follow-ups. [Browse chapter-11](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-11) · [Compare with chapter 10](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-10...v0.3.0-chapter-11)
 
-In Chapter 12 you’ll serve the workspace’s contacts as a paginated JSON feed. [Continue to Chapter 12 · Serve a JSON contact feed](/series/laravel-rust-for-php-developers/chapters/12-json-over-http/)
+Now return to the first chapter’s request. You’ll serve North’s contacts over JSON using the same workspace rule as the screens. [Continue to Chapter 12 · Serve a JSON contact feed](/series/laravel-rust-for-php-developers/chapters/12-json-over-http/)

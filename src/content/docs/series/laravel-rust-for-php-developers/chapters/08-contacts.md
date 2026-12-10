@@ -6,17 +6,17 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-Ada Nguyen phones North to correct her email address. The editor opens her contact, saves the new address and sees it on the list. A viewer on North can see the correction. Someone on South has a separate list.
+Ada Nguyen calls North to correct her email address. An editor can save it and a viewer on North can see it. A member of South should see only South’s contacts.
 
-In Chapter 7 you used the signed-in account to choose a dashboard and check the editor flag. Now those checks will determine which contacts a user can see and change. You’ll also reuse the name type you wrote in Chapter 4.
+Chapter 7’s signed-in user supplies the workspace and edit permission. Chapter 4’s `ContactName` takes ownership of the submitted name until it’s ready to save.
 
 ## What you’ll build
 
-Start in your [Chapter 7 app](/series/laravel-rust-for-php-developers/chapters/07-sessions-and-team-access/). Add the contacts table, then build a page where an editor can create, update and delete a contact. In the exercise you’ll use a test to answer a specific question. If a form supplies a workspace ID, which workspace actually gets the new contact?
+Build Contacts in your Chapter 7 app. Add the table and give editors create, edit and delete controls. Then check which workspace owns a contact when the form submits a different workspace ID. [Chapter 7 · Sessions and team access](/series/laravel-rust-for-php-developers/chapters/07-sessions-and-team-access/)
 
 ## From Laravel PHP
 
-Think of a Laravel PHP controller that accepts a Form Request and reads records through a team-scoped Eloquent query. Here `Valid<ContactInput>` gives the handler the validated name and email. The signed-in user supplies the workspace and the edit permission. The query uses both the workspace and the contact ID when it looks up a record to change. [Laravel PHP validation](https://laravel.com/php/docs/12.x/validation) · [Laravel Rust v0.3.0 validation](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/validation.md)
+In Laravel PHP you’d validate a Form Request and look up the record through the current team. Here `Valid<ContactInput>` supplies validated fields. The signed-in user supplies the workspace. For an edit or delete, `Contact::in_workspace` filters by both the contact ID and that workspace. [Laravel PHP validation](https://laravel.com/php/docs/12.x/validation) · [Laravel Rust v0.3.0 validation](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/validation.md)
 
 | Request | Expected result |
 | --- | --- |
@@ -163,7 +163,7 @@ pub async fn destroy(Authenticated(user): Authenticated<User>, Params(id): Param
 }
 ```
 
-Read `store` from its arguments through to the insert. `Authenticated<User>` gives you the user, and `Valid<ContactInput>` gives you the two submitted fields. The server gets the workspace ID from `editor_workspace()`, trims the name and saves the lowercased email. `update` uses the same input rules. The edit form sends both fields each time.
+In `store`, `input.name` moves into `ContactName`. The handler trims it, then `into_string()` hands the owned value to the insert. Both write forms use `ContactInput`, which lowercases email addresses.
 
 In `index`, a viewer only needs `require_workspace()`. The query limits results to that ID, orders by name and uses ID to break ties. In `update` and `destroy`, the editor check supplies the workspace ID for the scoped lookup.
 
@@ -433,9 +433,9 @@ laravel db:seed
 laravel dev
 ```
 
-Open [the local CRM](http://127.0.0.1:8000/crm). Sign in as `editor@example.test` with `harbour-local-demo` and open **Contacts**. Add **Ada Nguyen** with `ada@example.test`. In her contact card, change the email to `ada.new@example.test`, save and reload the page. The new email should still be there.
+Sign in as `editor@example.test` with `harbour-local-demo` and open **Contacts**. Add **Ada Nguyen** with `ada@example.test`. Edit her email to `ada-ch09@example.test`, save and reload. You’ll use that same row in Chapter 9. [Local CRM](http://127.0.0.1:8000/crm)
 
-In a separate private browser window, sign in as `viewer@example.test` with the same password. Check that Ada’s updated email appears and that there are no add, save or delete controls. Return to the editor window, delete Ada and reload. Stop the local development processes with **Ctrl+C** when you finish.
+In a private window, sign in as `viewer@example.test` with the same password. Check Ada’s email and that the viewer has read-only controls. To check deletion as an editor, create and delete a separate temporary contact. Leave Ada in place and stop `laravel dev` with **Ctrl+C**.
 
 ## Try it
 
@@ -489,6 +489,6 @@ The form supplies Ada’s name and email. The server authorizes the editor and s
 
 ## Checkpoint
 
-Keep the four tests and run `cargo test --locked`. You now have contact forms and a workspace-scoped read and write path. The checkpoint shows the same app code with its original tests. [Browse chapter-08](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-08) · [Compare with chapter 07](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-07...v0.3.0-chapter-08)
+Keep the four tests and run `cargo test --locked`. Your contact writes use the editor’s workspace, even when the form submits another ID. [Browse chapter-08](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-08) · [Compare with chapter 07](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-07...v0.3.0-chapter-08)
 
-In Chapter 9 you’ll let an editor assign a contact to a company within the same workspace. [Continue to Chapter 9 · Companies](/series/laravel-rust-for-php-developers/chapters/09-companies/)
+Take Ada’s saved contact into Chapter 9 and add a company to it. [Continue to Chapter 9 · Companies](/series/laravel-rust-for-php-developers/chapters/09-companies/)

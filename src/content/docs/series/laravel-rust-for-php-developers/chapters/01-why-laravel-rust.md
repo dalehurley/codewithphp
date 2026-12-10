@@ -6,9 +6,9 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-A teammate opens the Harbour CRM contact feed. They work in North, a workspace that holds their team’s records. Ada and Zoe appear, in that order. The database also holds contacts for South, a different team with its own workspace.
+A member of North opens Harbour CRM’s contact feed. She sees Ada and Zoe in alphabetical order. The database also holds Sam, who belongs to South. You already know what a Laravel feature test should assert for North.
 
-If you’ve written a Laravel feature test in PHP, you already know how to check what this request should return. We’ll follow the request through Laravel Rust and use what you know about the feed to review two sample responses at the end.
+That request runs through the whole course. You’ll read it here, build it in Chapter 12, and decide whether it’s safe to switch to Rust in Chapter 14.
 
 ## Follow one request
 
@@ -24,20 +24,20 @@ When a guest sends the same request with `Accept: application/json`, the app ret
 
 Laravel Rust is a web framework written in Rust that carries over Laravel’s conventions for routing, validation, database access and more. Laravel released its first beta on 1 December 2026 and committed to continued investment in Laravel PHP. A second implementation gives PHP developers a way into Rust with familiar problems and a community that knows how to solve them. [Laravel Rust announcement](https://laravel.com/blog/introducing-laravel-for-rust) · [Letter to the Laravel community](https://laravel.com/blog/a-letter-to-the-laravel-community)
 
-Say you’re adding an edit form in Harbour CRM. You’ll need a route, rules for validating the form, a way to save the contact and a test that checks the result. Laravel gives you a place for each piece in either language. You bring the decisions about how the feature should behave.
+Start with what you already know from PHP. Decide which user can edit, what the form accepts and what the test should see after saving. The table shows where you’ll express those decisions in Laravel Rust.
 
 | What you already do in Laravel PHP | How you’ll do it in this course |
 | --- | --- |
 | Send a request to a controller or closure | Register a route and give a Rust handler typed inputs and a return type |
 | Validate a form before saving | Parse and validate the request into a Rust struct |
 | Use Eloquent and migrations to work with data | Use Laravel Rust’s models, query builder and migrations |
-| Run Artisan commands and feature tests | Run app commands through the compiled app. Use Cargo to build and run tests |
+| Run Artisan commands and feature tests | Run app commands through the Laravel CLI. Use Cargo to build and test |
 
 [Laravel Rust documentation](https://laravel.com/rust/docs) · [Laravel PHP Eloquent documentation](https://laravel.com/php/docs/13.x/eloquent)
 
 ## Where Rust changes the work
 
-**Rust checks types as it builds.** In Chapter 2 you’ll declare an `online` field as `bool`. Put the string `"yes"` there and the compiler stops the build. A contact from the wrong workspace can have perfectly valid field types. A feature test catches that mistake by checking which names the route returns.
+**Rust checks types as it builds.** Chapter 2’s `online` field accepts a `bool`. Put `"yes"` there and compilation stops. A wrong-workspace contact can still have the right types, so you’ll also test which rows the route returns.
 
 **You decide who owns a value.** A `String` can move into another part of the program, or that part can borrow the text. You’ll learn the difference using a contact name in Chapter 4. The same type returns in Chapter 8 when you build the contact form. [The Rust Book on ownership](https://doc.rust-lang.org/book/ch04-00-understanding-ownership.html)
 
@@ -49,13 +49,13 @@ If Harbour’s contact feed feels slow, start by measuring how long it takes to 
 
 In Laravel’s test of two read-only routes, Rust handled **1,774 successful requests per second** in its best error-free ten seconds. PHP handled **97** in its own best window. That’s where 18× comes from. In a separate test at a steady 50 requests per second, about 95% of requests in the reported samples finished within **93 ms in Rust** and **111 ms in PHP**. [Laravel’s benchmark](https://laravel.com/blog/laravel-rust-benchmark)
 
-To compare the Harbour feed in PHP and Rust, use the same requests and test data. Start by checking that both versions return the right contacts. That’s the check you’ll try below. You’ll plan how to switch the feed and return it to PHP in [Chapter 14](/series/laravel-rust-for-php-developers/chapters/14-rehearse-a-cutover/).
+Use the same requests and fixture data in both apps. First check the response contract, then measure speed under the load you expect. Chapter 14 turns that response check into a cutover decision. [Chapter 14 · Rehearse a PHP-to-Rust cutover](/series/laravel-rust-for-php-developers/chapters/14-rehearse-a-cutover/)
 
 ## Try it
 
-Compare two sample responses from Harbour’s contact feed. The goal is to decide whether the Rust version returns the right contacts before you compare its speed. Everything you need is on this page.
+Review two responses as you would in a pull request. Decide whether Rust can take over this read path.
 
-Both responses are for the same signed-in member of **North**. Ada and Zoe belong to North. Sam belongs to **South**. The feed should return only the member’s own workspace, with names in alphabetical order. The examples show just the names.
+Both requests come from a signed-in member of **North**. The response should contain North’s contacts in name order. Ada and Zoe belong to North. Sam belongs to **South**.
 
 **Current PHP response**
 
@@ -82,7 +82,7 @@ Both responses are for the same signed-in member of **North**. Ada and Zoe belon
 
 ## Next, run the app
 
-You’ve just checked a response by reading it. In Chapter 2 you’ll install the Laravel CLI, generate your own Harbour CRM project and write a JSON route with a test that checks its response for you.
+You’ve defined what a correct response looks like. Start the app and turn that kind of check into a test.
 
 [Continue to Chapter 2 · Quick start](/series/laravel-rust-for-php-developers/chapters/02-quick-start/)
 

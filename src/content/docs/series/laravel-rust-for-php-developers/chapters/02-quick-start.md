@@ -6,19 +6,19 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-In Chapter 1, Harbour CRM’s contact feed gave us a request to follow. This time you’ll write the route that answers one. It’s a small endpoint that returns the app’s name and a Boolean. Once you can see the response and test it, you have a working app to build on.
+In Chapter 1 you reviewed a response by eye. Here you’ll write a smaller JSON route and let a feature test check it for you.
 
-We’ll install Laravel’s CLI, generate your own app and check its version route. Then you’ll write the new endpoint. That order makes it easier to tell whether a problem comes from setup or from the code you just wrote.
+First get the generated version route working. That gives you a known response to compare with the route you add.
 
 ## What you’ll build
 
-Create Harbour CRM with the Laravel CLI, run it locally with SQLite and add `GET /api/crm-status`. When you finish, the starter’s health and version routes will still work and the new endpoint will return `{"application":"Harbour CRM","online":true}`. You’ll add an HTTP test for that response.
+Generate your own Harbour CRM app, run it on SQLite and add `GET /api/crm-status`. Your test will check the app name and the Boolean `online` value.
 
 ## From Laravel PHP
 
-Think of the tools you reach for after cloning a PHP app. Composer resolves dependencies, Artisan runs app commands, and you start a server to make your first request. Here, Cargo reads `Cargo.toml` and the lockfile, builds the Rust app and runs it. The new Laravel CLI creates your project and forwards commands such as `laravel migrate` to the compiled app. `laravel dev` runs the local development processes. You’ll use Cargo directly when you check or test your Rust code. [Laravel Rust installation and development](https://laravel.com/rust/docs)
+If you’d use `composer install`, `php artisan migrate` and a feature test in PHP, the equivalent jobs here belong to Cargo, `laravel migrate` and `cargo test`. Cargo reads `Cargo.toml` and `Cargo.lock`. The Laravel CLI generates the project and forwards app commands to the compiled binary. [Laravel Rust installation and development](https://laravel.com/rust/docs)
 
-The CLI also installs the starter’s frontend dependencies. Vite runs during development, as it does in a Laravel PHP app using Vite.
+The starter uses Vite for the frontend. `laravel dev` starts Vite alongside the web server and queue worker.
 
 ## Build it
 
@@ -47,7 +47,7 @@ laravel new laravel-rust-crm --rust
 cd laravel-rust-crm
 ```
 
-You now have a Laravel Rust app with React, Inertia and TypeScript. The CLI creates `.env`, generates your app key, installs the frontend dependencies and compiles the starter. Keep the generated key in `.env`. You’ll make all the course edits inside this project.
+Keep the generated `.env` and its app key. The CLI has installed the React, Inertia and TypeScript dependencies and compiled the starter. Make the remaining course edits in this project.
 
 ### 3. Set up SQLite for the course
 
@@ -101,7 +101,7 @@ laravel migrate
 laravel dev
 ```
 
-The migration command builds the app with the SQLite feature and refreshes its Cargo lockfile. The SQLite URL creates the database file on first connection. `laravel dev` starts the web server, queue worker and Vite. Leave it running and visit [the starter page](http://127.0.0.1:8000) once the server is ready. [Laravel Rust database setup and development commands](https://laravel.com/rust/docs#databases-and-migrations)
+The migration command rebuilds the app with SQLite, updates the lockfile and creates the database file. Leave `laravel dev` running and open the starter page once the server is ready. [Starter page](http://127.0.0.1:8000) · [Laravel Rust database setup](https://laravel.com/rust/docs#databases-and-migrations)
 
 In a second terminal, check the existing routes.
 
@@ -148,7 +148,7 @@ curl -fsS -w '\nHTTP %{http_code}\n' http://127.0.0.1:8000/api/crm-status
 HTTP 200
 ```
 
-The handler supplies the fixed `true` value. The response serialises this Boolean as JSON `true`.
+The response shows JSON `true`. The test below checks that the field remains a Boolean.
 
 Stop the development processes with **Ctrl+C**. Open `src/testing.rs` and add these two entries inside the existing `.with_envs([...])` array. This gives the tests an in-memory SQLite database.
 
@@ -193,7 +193,7 @@ Rust reports `E0308` because the field expects `bool` and the value is a string 
 
 ## Checkpoint
 
-You have your own app, a route you wrote and two passing HTTP tests. Keep working in this directory. Use the GitHub checkpoint to compare your code if you get stuck. In Chapter 3 you’ll keep this route and use the same toolchain to model four stages of a deal.
+Keep this app and its two passing API tests. Next you’ll use the same compile-and-test loop to model a sales rule.
 
 [Continue to Chapter 3 · Rust types and Cargo](/series/laravel-rust-for-php-developers/chapters/03-rust-types-and-cargo/)
 
