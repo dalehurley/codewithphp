@@ -5,9 +5,11 @@ series: "laravel-rust-for-php-developers"
 difficulty: "Intermediate"
 ---
 
-Harbour’s sales team shares a spreadsheet. It works until two people follow up on the same deal and each thinks the other sent the quote. You’ll build **Harbour CRM** so each team can manage its contacts, track deals and see what’s due next.
+Laravel Rust is a web framework that brings familiar Laravel patterns for routing, validation, database access and queues to Rust. This course is for Laravel PHP developers who want to build their first Rust web app. You can start with no Rust experience.
 
-Bring your Laravel PHP experience with routes, validation, Eloquent and SQL. You can start with no Rust. Each chapter starts with a decision you already make in PHP and shows where it lives in the Laravel Rust app. You’ll write the backend in Rust and keep the familiar React and Inertia setup for the screens.
+You’ll build **Harbour CRM**, a small app for managing contacts, deals and follow-up tasks. You’ll write the backend in Rust and use React with Inertia for the screens. As you build, you’ll see how familiar Laravel routes, Eloquent queries and feature tests translate to Rust.
+
+You’ll start with one JSON route and work up to a running CRM with a contact feed and an export worker. In the final chapter, you’ll build a local release and rehearse moving one read-only endpoint from PHP to Rust, checking the response and switching back if it differs.
 
 [Start Chapter 1 · Why Laravel Rust?](/series/laravel-rust-for-php-developers/chapters/01-why-laravel-rust/)
 
