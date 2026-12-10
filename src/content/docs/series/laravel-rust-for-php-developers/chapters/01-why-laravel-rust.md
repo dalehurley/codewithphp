@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-A member of North opens Harbour CRM’s contact feed. She sees Ada and Zoe in alphabetical order. The database also holds Sam, who belongs to South. You already know what a Laravel feature test should assert for North.
-
-That request runs through the whole course. You’ll read it here, build it in Chapter 12, and decide whether it’s safe to switch to Rust in Chapter 14.
+Get oriented to Laravel Rust using what you already know about Laravel PHP. You’ll see which conventions carry over, what changes when you write in Rust, and how to read a performance claim in context. Then you’ll review two contact-feed responses to check which contacts belong in the result.
 
 ## Follow one request
 

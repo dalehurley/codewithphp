@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-In Chapter 1 you caught Sam from South in North’s feed. Now build that feed and test how it counts rows. The number used to calculate the last page should only include North’s contacts. [Chapter 1 · Why Laravel Rust?](/series/laravel-rust-for-php-developers/chapters/01-why-laravel-rust/)
-
-The Contacts page already has the workspace rule. Reuse it and give each JSON row four public fields.
+Build the paginated JSON contact feed you reviewed in Chapter 1. You’ll reuse the signed-in user’s workspace, expose four fields per contact and test the order and workspace total across two pages. [Chapter 1 · Why Laravel Rust?](/series/laravel-rust-for-php-developers/chapters/01-why-laravel-rust/)
 
 ## What you’ll build
 

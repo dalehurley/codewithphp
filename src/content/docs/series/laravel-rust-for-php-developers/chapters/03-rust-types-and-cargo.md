@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-A qualified deal belongs on Harbour’s follow-up list. Won and lost deals are closed. If stage values are free text, a typo such as `"qualifed"` can slip through.
-
-Chapter 2 used `bool` to give `online` two possible values. Give a deal four possible stages and put the rule for which are closed alongside them.
+Use Rust enums, pattern matching and modules to model the four stages of a Harbour CRM deal. You’ll check and test the type with Cargo, then add a temporary fifth stage to see which rules the compiler checks and which need a test.
 
 ## What you’ll build
 

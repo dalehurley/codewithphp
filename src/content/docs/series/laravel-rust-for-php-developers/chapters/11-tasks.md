@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-Deals tells North where a renewal stands. Tasks tells the team what to do next. They need to call Ada on January 12 and send a quote for another renewal on January 15. The call should appear first even if the quote was entered first.
-
-When someone completes the call, record when it happened. A retry two hours later should preserve that first completion time.
+Build a task list sorted by due date and an editor-only action for completing tasks. You’ll use different Rust types for a calendar day and an instant, then use a test clock to verify that retrying completion preserves the first timestamp.
 
 ## What you’ll build
 

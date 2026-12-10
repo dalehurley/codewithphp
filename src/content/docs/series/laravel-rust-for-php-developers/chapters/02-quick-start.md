@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-In Chapter 1 you reviewed a response by eye. Here you’ll write a smaller JSON route and let a feature test check it for you.
-
-First get the generated version route working. That gives you a known response to compare with the route you add.
+Set up a Laravel Rust project with the Laravel CLI and SQLite. You’ll verify the starter’s health and version routes, then add a typed JSON endpoint and test it with Cargo. The exercise shows what the compiler reports when a response field has the wrong type.
 
 ## What you’ll build
 

@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-North is working on a $125 renewal. The editor records it as a Prospect, moves it to Qualified once the customer confirms interest, then marks it Won when the paperwork is signed.
-
-The board uses the four stages you defined in Chapter 3. This time you’ll use the type across the database, the Rust model and the form.
+Build a sales board around the `DealStage` enum from Chapter 3. You’ll store amounts in cents and use the same stage values in SQLite, Rust and React. Then you’ll verify that an editor can move deals in their own workspace and that a deal in another workspace stays put.
 
 ## What you’ll build
 

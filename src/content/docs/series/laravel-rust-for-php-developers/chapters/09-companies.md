@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-North learns that Ada works for Northwind Studio. Her contact already exists, so the upgrade needs to preserve it while giving an editor a place to record her company.
-
-Chapter 8 scoped the contact lookup to the editor’s workspace. Now the company lookup needs that same scope.
+Add companies and give contacts an optional company link. You’ll check that existing contact data survives the migration, then build the form for assigning and clearing a company. The exercise verifies what happens when an editor selects a company from another workspace.
 
 ## What you’ll build
 

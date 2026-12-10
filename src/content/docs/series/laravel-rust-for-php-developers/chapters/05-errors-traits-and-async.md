@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-A teammate opens `/api/deal-stages/won` to check what Harbour means by a won deal. The response should say `"closed": true`. If they swap `won` for `ready`, there’s no such stage, so they should get a 404.
-
-Chapter 3 defined the valid stages. Follow a request through the conversion, then reuse the parser in a CSV preview where an absent stage and a typo need different outcomes.
+Use `FromStr`, `Option` and `Result` to handle text from outside your app. You’ll parse deal stages in an async route, return a 404 for an unknown stage and reuse the same parser in a CSV exercise that treats blank cells and misspellings differently.
 
 ## What you’ll build
 

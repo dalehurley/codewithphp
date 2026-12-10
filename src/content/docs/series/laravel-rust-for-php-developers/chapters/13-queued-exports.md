@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-The sales team needs a single contact file to take away. The feed you built returns 20 rows per page, so give Contacts a button that asks a worker to prepare one file. [Chapter 12 · Serve a JSON contact feed](/series/laravel-rust-for-php-developers/chapters/12-json-over-http/)
-
-Queue an export with Ada in the workspace. Then someone adds Zoe before the worker starts. Will the downloaded file include both?
+Add a queued contact export and a workspace-scoped download. You’ll dispatch a job, run the SQLite worker and verify the resulting file. By adding a contact while the job is waiting, you’ll see when the worker reads the data.
 
 ## What you’ll build
 

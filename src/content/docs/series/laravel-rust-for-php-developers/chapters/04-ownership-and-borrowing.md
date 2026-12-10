@@ -6,9 +6,7 @@ series: "laravel-rust-for-php-developers"
 
 ## Introduction
 
-Someone pastes `"  Ada Nguyen  "` into Harbour’s contact form. We want to save `"Ada Nguyen"` and leave the space between the names alone. In Laravel PHP you might write `$cleaned = trim($submitted);` and pass the result to Eloquent.
-
-You could pass Chapter 3’s stage by value and keep using it because `DealStage` implements `Copy`. A `String` owns a text buffer. In this chapter you’ll decide when a caller should read that text, edit it or hand it off.
+Learn how ownership, moves and borrowing govern the use of a Rust `String`. You’ll build a `ContactName` type that can lend out its text, trim it and hand back an owned string. Then you’ll test an import preview that needs both the submitted and trimmed names.
 
 ## What you’ll build
 
