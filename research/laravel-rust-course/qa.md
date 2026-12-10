@@ -4,6 +4,21 @@
 
 Each chapter opening was reviewed against the previous lesson and its own outcome. The remaining sections were reviewed against the launch or version-matched research and the accompanying code checkpoint. The code checks used macOS arm64, Rust 1.99.0, Node 24 and SQLite. Lesson pages and exercises use fictional CRM data.
 
+## Laravel Rust v0.3.0 compatibility
+
+On 10 December 2026, Laravel CLI 0.5.2 generated the v0.3.0 starter. The course pins the v0.3.0 framework crate with SQLite and uses Rust 1.99.0. The 14 `v0.3.0-chapter-NN` reference tags each have a lockfile that resolves the same framework version. [CLI release](https://github.com/laravel/cli-releases/releases/tag/v0.5.2) · [Framework upgrade guide](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/upgrade.md) · [Final checkpoint](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-14)
+
+The new starter declares its migrations at module level. The eight learner-authored migration examples now use the framework’s concrete `Transaction` type. The migration verifiers open SQLite with query-only mode and close their connections between migration commands. Older chapter QA entries below record the original version and results.
+
+| Check | Observed result |
+| --- | --- |
+| CLI and starter | Three migrations applied. The framework version endpoint under `laravel dev` returned `0.3.0`, the status route returned `online: true` and both API tests passed |
+| Reference code | The final v0.3.0 checkpoint passed formatting and Clippy checks |
+| Chapter pages | All 14 site routes and their versioned links passed at 390px and 1280px. The course overview and all 14 mirrored Pages were read back with the updated versions and links |
+| Documentation | Checked 69 distinct pinned guide files against the published crate. The site build and link checks passed |
+| Chapter 2–13 replay | All 38 Rust tests passed. The queued export returned 404 before the worker ran, then downloaded Ada and Zoe from SQLite. The revised checks caught all five seeded export faults |
+| Chapter 14 release | The optimised binary returned 200 on `/up`. The worker and signed-in feed passed, all six seeded cutover faults were caught, and rollback restored all 287 bytes of the original PHP response |
+
 ## Section-by-section review
 
 | Chapter | What you’ll build | From Laravel PHP | Build it | Verify it | Try it | Checkpoint |
