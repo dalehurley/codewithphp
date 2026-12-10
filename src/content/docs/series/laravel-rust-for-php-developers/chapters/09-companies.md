@@ -16,7 +16,7 @@ Start in your [Chapter 8 app](/series/laravel-rust-for-php-developers/chapters/0
 
 ## From Laravel PHP
 
-Think of a nullable `company_id` on an Eloquent contact. Rust represents the same field as `Option<i64>`. A selected ID becomes `Some(id)`, while the form’s **No company** choice sends `null`, which becomes `None`. The foreign key checks that a populated ID exists. The handler also checks that it belongs to the editor’s workspace. [Laravel Rust v0.1.3 model relationships](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/model-relationships.md) · [SQLite foreign keys](https://www.sqlite.org/foreignkeys.html)
+Think of a nullable `company_id` on an Eloquent contact. Rust represents the same field as `Option<i64>`. A selected ID becomes `Some(id)`, while the form’s **No company** choice sends `null`, which becomes `None`. The foreign key checks that a populated ID exists. The handler also checks that it belongs to the editor’s workspace. [Laravel Rust v0.3.0 model relationships](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/model-relationships.md) · [SQLite foreign keys](https://www.sqlite.org/foreignkeys.html)
 
 | Situation | What happens to Ada’s company |
 | --- | --- |
@@ -55,9 +55,9 @@ Record Ada’s ID. If `laravel dev` is running, stop it before editing the migra
 Create `database/migrations/2026_12_02_030000_create_companies.rs`.
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("companies", |table| {
             table.id();
@@ -73,9 +73,9 @@ pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
 Create `database/migrations/2026_12_02_030001_add_company_to_contacts.rs`. Its filename puts it after the migration that creates the table it references.
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .alter("contacts", |table| {
             table.foreign_id("company_id").nullable().constrained().null_on_delete();
@@ -617,6 +617,6 @@ The South company exists, but the query looks for that ID **in North**. The hand
 
 ## Checkpoint
 
-Keep the four company tests and run `cargo test --locked`. You now have an optional company link that survives an upgrade, respects workspace scope, and can be set or cleared through the form. The checkpoint has the same app code with its original test. [Browse chapter-09](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-09) · [Compare with chapter 08](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-08...chapter-09)
+Keep the four company tests and run `cargo test --locked`. You now have an optional company link that survives an upgrade, respects workspace scope, and can be set or cleared through the form. The checkpoint has the same app code with its original test. [Browse chapter-09](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-09) · [Compare with chapter 08](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-08...v0.3.0-chapter-09)
 
 In Chapter 10 you’ll build a deal pipeline using the stage type you wrote earlier. [Continue to Chapter 10 · Deals](/series/laravel-rust-for-php-developers/chapters/10-deals/)

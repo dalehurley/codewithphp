@@ -45,7 +45,7 @@ def apply_build(app, lesson, reference):
     page.write_text(replace_once(page.read_text(), anchor, anchor + textwrap.indent(link, "            ")))
     for path in (contact, models, handler_file, handlers, web, page):
         relative = path.relative_to(app)
-        original = run(["git", "show", f"chapter-12:{relative}"], reference)
+        original = run(["git", "show", f"v0.3.0-chapter-12:{relative}"], reference)
         assert path.read_text() == original, relative
 
 

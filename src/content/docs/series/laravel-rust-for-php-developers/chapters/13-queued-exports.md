@@ -18,7 +18,7 @@ The JSON file uses the same four fields as the feed, `id`, `name`, `email` and `
 
 ## From Laravel PHP
 
-If you’ve used `ShouldQueue`, `dispatch()` and `php artisan queue:work`, you already know the handoff. In Laravel Rust, `#[derive(Queueable)]` makes the job data serialisable, and `#[job]` registers the handler from a module that the app compiles. The web process puts a workspace ID in the queue. Later, the worker takes that ID and queries SQLite. [Laravel PHP queues](https://laravel.com/php/docs/queues) · [Laravel Rust queues, v0.1.3](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/queues.md)
+If you’ve used `ShouldQueue`, `dispatch()` and `php artisan queue:work`, you already know the handoff. In Laravel Rust, `#[derive(Queueable)]` makes the job data serialisable, and `#[job]` registers the handler from a module that the app compiles. The web process puts a workspace ID in the queue. Later, the worker takes that ID and queries SQLite. [Laravel PHP queues](https://laravel.com/php/docs/queues) · [Laravel Rust queues, v0.3.0](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/queues.md)
 
 | Step | What happens in Harbour CRM |
 | --- | --- |
@@ -33,9 +33,9 @@ If you’ve used `ShouldQueue`, `dispatch()` and `php artisan queue:work`, you a
 Create `database/migrations/2026_12_02_060000_create_contact_exports.rs`. The starter already has a `jobs` table for pending jobs. This new table holds the result readers can download. The unique workspace ID lets a later successful run replace the previous file in a single write.
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("contact_exports", |table| {
             table.id();
@@ -377,6 +377,6 @@ If the link still hasn’t appeared, confirm both terminals used the same `DATAB
 
 ## Checkpoint
 
-You’ve built the export in your own app. Compare your implementation with the [Chapter 13 reference](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-13) and the [diff from Chapter 12](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-12...chapter-13).
+You’ve built the export in your own app. Compare your implementation with the [Chapter 13 reference](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-13) and the [diff from Chapter 12](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-12...v0.3.0-chapter-13).
 
 Next, you’ll run a local release and rehearse moving one endpoint from PHP to Rust. [14 · Rehearse a PHP-to-Rust cutover](/series/laravel-rust-for-php-developers/chapters/14-rehearse-a-cutover/)

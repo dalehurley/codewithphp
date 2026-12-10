@@ -52,7 +52,7 @@ def apply_build(app, lesson, reference):
     dashboard.write_text(replace_once(dashboard.read_text(), anchor, textwrap.indent(link, "            ") + anchor))
     for relative in (*files, "src/models/mod.rs", "src/http/handlers/mod.rs", "src/routes/web.rs",
                      "resources/js/pages/Crm/Dashboard.tsx"):
-        original = run(["git", "show", f"chapter-11:{relative}"], reference)
+        original = run(["git", "show", f"v0.3.0-chapter-11:{relative}"], reference)
         assert (app / relative).read_text() == original, relative
     migrate = blocks(section(lesson, "Verify it"), "bash")[1].splitlines()[0]
     run(migrate.split(), app)

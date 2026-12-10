@@ -153,6 +153,6 @@ After the test passes, remove the variant, the matching arm and the test row. Th
 
 ## Checkpoint
 
-You now have a type the rest of Harbour CRM can import, a test that covers all four labels and closed flags, and your original API route. The GitHub checkpoint shows the same enum and module layout with its original unit test. Your follow-along test lives in `tests/deal_stage.rs` and checks the type from outside the library. [Browse chapter-03](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-03) · [Compare with chapter 02](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-02...chapter-03)
+You now have a type the rest of Harbour CRM can import, a test that covers all four labels and closed flags, and your original API route. The GitHub checkpoint shows the same enum and module layout with its original unit test. Your follow-along test lives in `tests/deal_stage.rs` and checks the type from outside the library. [Browse chapter-03](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-03) · [Compare with chapter 02](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-02...v0.3.0-chapter-03)
 
 The stage is a small value Rust can copy. A contact name owns text, so it gives us a reason to learn what copying, moving and borrowing mean. [Continue to Chapter 4 · Ownership and borrowing](/series/laravel-rust-for-php-developers/chapters/04-ownership-and-borrowing/)

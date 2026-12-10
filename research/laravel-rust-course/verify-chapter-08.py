@@ -54,7 +54,7 @@ def apply_build(app, lesson, reference):
     dash.write_text(replace_once(dash_code, marker, marker + textwrap.indent(link, "            ")))
     for relative in (*files, "src/models/mod.rs", "src/http/handlers/mod.rs",
                      "src/routes/web.rs", "resources/js/pages/Crm/Dashboard.tsx"):
-        original = run(["git", "show", f"chapter-08:{relative}"], reference)
+        original = run(["git", "show", f"v0.3.0-chapter-08:{relative}"], reference)
         assert (app / relative).read_text() == original, relative
     run(["laravel", "migrate"], app)
 

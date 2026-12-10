@@ -16,7 +16,7 @@ Start in your [Chapter 9 app](/series/laravel-rust-for-php-developers/chapters/0
 
 ## From Laravel PHP
 
-If you’ve cast a text column to a backed enum in Eloquent, the shape will feel familiar. In Rust, the model field is typed as `DealStage`. Laravel’s `Enum` derive uses each variant’s Serde name in the text column, so the database value `won` becomes `DealStage::Won` when read. The same name, `won`, goes to React and comes back from the stage form. [Laravel PHP enum casts](https://laravel.com/php/docs/12.x/eloquent-mutators#enum-casting) · [Laravel Rust v0.1.3 enum columns](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/models.md#enum-columns)
+If you’ve cast a text column to a backed enum in Eloquent, the shape will feel familiar. In Rust, the model field is typed as `DealStage`. Laravel’s `Enum` derive uses each variant’s Serde name in the text column, so the database value `won` becomes `DealStage::Won` when read. The same name, `won`, goes to React and comes back from the stage form. [Laravel PHP enum casts](https://laravel.com/php/docs/12.x/eloquent-mutators#enum-casting) · [Laravel Rust v0.3.0 enum columns](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/models.md#enum-columns)
 
 | Where | Stage | Amount |
 | --- | --- | --- |
@@ -33,9 +33,9 @@ Harbour uses one currency, AUD. Storing whole cents keeps the saved amount exact
 Create `database/migrations/2026_12_02_040000_create_deals.rs`.
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("deals", |table| {
             table.id();
@@ -159,7 +159,7 @@ pub async fn update(
 }
 ```
 
-The create form supplies a name and a whole number of cents. The server assigns the current editor’s workspace and starts the deal in Prospect. The move form supplies just the stage. Its Rust field is `DealStage`, so an unsupported value fails validation before the handler writes anything. [Laravel Rust v0.1.3 validation](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/validation.md)
+The create form supplies a name and a whole number of cents. The server assigns the current editor’s workspace and starts the deal in Prospect. The move form supplies just the stage. Its Rust field is `DealStage`, so an unsupported value fails validation before the handler writes anything. [Laravel Rust v0.3.0 validation](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/validation.md)
 
 Read the update query like an Eloquent query with two conditions. It looks up the deal ID **and** the workspace returned by `editor_workspace()`. A viewer fails the editor check with `403`. An editor gets `404` for any deal outside their workspace.
 
@@ -473,6 +473,6 @@ The editor’s workspace is North. The query cannot find South’s ID within Nor
 
 ## Checkpoint
 
-Keep the four pipeline tests and run `cargo test --locked`. The board supports moving between the four stages. If a future rule makes Won and Lost final, use a conditional update that checks the saved stage as part of the write, since another request may change it after a read. The checkpoint has the same app code with its original test. [Browse chapter-10](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-10) · [Compare with chapter 09](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-09...chapter-10)
+Keep the four pipeline tests and run `cargo test --locked`. The board supports moving between the four stages. If a future rule makes Won and Lost final, use a conditional update that checks the saved stage as part of the write, since another request may change it after a read. The checkpoint has the same app code with its original test. [Browse chapter-10](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-10) · [Compare with chapter 09](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-09...v0.3.0-chapter-10)
 
 In Chapter 11 you’ll give the team a place to record when follow-up work is due. [Continue to Chapter 11 · Tasks](/series/laravel-rust-for-php-developers/chapters/11-tasks/)

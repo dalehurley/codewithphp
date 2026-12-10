@@ -52,7 +52,7 @@ def apply_build(app, lesson, reference):
     ))
     for path in (*files, "src/models/user.rs", "src/http/handlers/mod.rs",
                  "src/http/middleware/handle_inertia_requests.rs"):
-        expected = run(["git", "show", f"chapter-07:{path}"], reference)
+        expected = run(["git", "show", f"v0.3.0-chapter-07:{path}"], reference)
         assert (app / path).read_text() == expected, path
 
 

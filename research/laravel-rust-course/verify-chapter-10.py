@@ -39,7 +39,7 @@ def apply_build(app, lesson, reference):
     stage = app / "src/crm/deal_stage.rs"
     previous = "#[derive(Clone, Copy, Debug, PartialEq, Eq)]\n"
     stage.write_text(replace_once(stage.read_text(), previous, derives))
-    tagged = run(["git", "show", "chapter-10:src/crm/deal_stage.rs"], reference)
+    tagged = run(["git", "show", "v0.3.0-chapter-10:src/crm/deal_stage.rs"], reference)
     assert stage.read_text().split("pub enum DealStage", 1)[0] == tagged.split("pub enum DealStage", 1)[0]
 
     handlers = app / "src/http/handlers/mod.rs"
@@ -54,7 +54,7 @@ def apply_build(app, lesson, reference):
     dashboard.write_text(replace_once(dashboard.read_text(), anchor, textwrap.indent(link, "            ") + anchor))
     for relative in (*files, "src/models/mod.rs", "src/http/handlers/mod.rs", "src/routes/web.rs",
                      "resources/js/pages/Crm/Dashboard.tsx"):
-        original = run(["git", "show", f"chapter-10:{relative}"], reference)
+        original = run(["git", "show", f"v0.3.0-chapter-10:{relative}"], reference)
         assert (app / relative).read_text() == original, relative
     migrate = blocks(section(lesson, "Verify it"), "bash")[1].splitlines()[0]
     run(migrate.split(), app)

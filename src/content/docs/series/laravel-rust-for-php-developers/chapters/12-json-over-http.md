@@ -16,7 +16,7 @@ Start with your [Chapter 11 app](/series/laravel-rust-for-php-developers/chapter
 
 ## From Laravel PHP
 
-Think of an Eloquent query that filters by team and then passes its paginator to an API Resource. Here, `ContactSummary` specifies the public fields and the paginator maps each record to that summary. The JSON holds the records under `data` and exposes fields such as `current_page`, `total` and `next_page_url` alongside them. [Laravel PHP API Resources](https://laravel.com/php/docs/12.x/eloquent-resources) · [Laravel Rust v0.1.3 pagination](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/pagination.md#converting-results-to-json)
+Think of an Eloquent query that filters by team and then passes its paginator to an API Resource. Here, `ContactSummary` specifies the public fields and the paginator maps each record to that summary. The JSON holds the records under `data` and exposes fields such as `current_page`, `total` and `next_page_url` alongside them. [Laravel PHP API Resources](https://laravel.com/php/docs/12.x/eloquent-resources) · [Laravel Rust v0.3.0 pagination](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/pagination.md#converting-results-to-json)
 
 | Request | Result |
 | --- | --- |
@@ -82,7 +82,7 @@ pub async fn index(Authenticated(user): Authenticated<User>) -> laravel::Result<
 }
 ```
 
-The workspace filter applies to the page query and to the paginator’s count query. Name determines the primary order and ID resolves ties. That matters when two contacts named Zoe sit on either side of a page boundary. The map changes the rows into summaries while preserving the paginator’s metadata. [Laravel Rust v0.1.3 query pagination](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/pagination.md)
+The workspace filter applies to the page query and to the paginator’s count query. Name determines the primary order and ID resolves ties. That matters when two contacts named Zoe sit on either side of a page boundary. The map changes the rows into summaries while preserving the paginator’s metadata. [Laravel Rust v0.3.0 query pagination](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/pagination.md)
 
 ### 3. Register the route and link to it
 
@@ -108,7 +108,7 @@ In `resources/js/pages/Crm/Contacts.tsx`, add this directly inside `<CrmScreen t
 </a>
 ```
 
-The anchor opens the JSON as a browser document. The route stays in the web group, so it can read the same session as the Contacts page. The request’s `Accept` header helps the auth middleware decide whether a guest should receive a JSON error or a sign-in redirect. [Laravel Rust v0.1.3 authentication](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/authentication.md)
+The anchor opens the JSON as a browser document. The route stays in the web group, so it can read the same session as the Contacts page. The request’s `Accept` header helps the auth middleware decide whether a guest should receive a JSON error or a sign-in redirect. [Laravel Rust v0.3.0 authentication](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/authentication.md)
 
 ## Verify it
 
@@ -278,6 +278,6 @@ The filter comes before pagination, so the count covers the same workspace as th
 
 ## Checkpoint
 
-Keep the three feed tests and run `cargo test --locked`. You’ve built a JSON feed that uses the CRM session and keeps the same workspace boundary as the screen. The checkpoint shows the same app code with its original test. [Browse chapter-12](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-12) · [Compare with chapter 11](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-11...chapter-12)
+Keep the three feed tests and run `cargo test --locked`. You’ve built a JSON feed that uses the CRM session and keeps the same workspace boundary as the screen. The checkpoint shows the same app code with its original test. [Browse chapter-12](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-12) · [Compare with chapter 11](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-11...v0.3.0-chapter-12)
 
 In Chapter 13 you’ll reuse the workspace boundary to queue a contacts export. [Continue to Chapter 13 · Queue a contacts export](/series/laravel-rust-for-php-developers/chapters/13-queued-exports/)

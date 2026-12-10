@@ -18,7 +18,7 @@ The PHP side of the rehearsal is a saved response for North. The Rust side is th
 
 ## From Laravel PHP
 
-The checks will feel familiar if you’ve shipped a Laravel PHP app. Apply migrations, build the frontend and check the app and worker. Here, Cargo builds the Rust code and migrations into a release binary. Run it from the project root so it can read its assets and views. Start the worker with that same binary so it runs the matching job code. [Laravel Rust deployment guide, v0.1.3](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/deployment.md)
+The checks will feel familiar if you’ve shipped a Laravel PHP app. Apply migrations, build the frontend and check the app and worker. Here, Cargo builds the Rust code and migrations into a release binary. Run it from the project root so it can read its assets and views. Start the worker with that same binary so it runs the matching job code. [Laravel Rust deployment guide, v0.3.0](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/deployment.md)
 
 The data check has two parts. Chapter 13’s **download** is a file of contacts. Compare who’s in the file by email and name. Chapter 12’s **feed** has an HTTP contract too. North must get the right contacts, in order, with the fields and pagination the caller expects. An export can match while the HTTP feed still breaks a client.
 
@@ -340,6 +340,6 @@ The first check passed with Ada and Zoe. The second failed because the Rust resp
 
 You started this course by spotting one extra name. You’ve now run a release that serves the feed, tested the response as a caller would, and rehearsed falling back when the data diverged.
 
-[Browse the completed rehearsal on GitHub](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-14-rehearsal) · [Compare with Chapter 13](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-13...chapter-14-rehearsal)
+[Browse the completed rehearsal on GitHub](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-14) · [Compare with Chapter 13](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-13...v0.3.0-chapter-14)
 
 [Return to the course overview](/series/laravel-rust-for-php-developers/)

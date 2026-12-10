@@ -60,7 +60,7 @@ def apply_build(app, lesson, reference):
 
     for relative in (*files, handler_modules.relative_to(app), contacts.relative_to(app), web.relative_to(app),
                      page.relative_to(app), "src/models/mod.rs", "src/lib.rs"):
-        expected = run(["git", "show", f"chapter-13:{relative}"], reference)
+        expected = run(["git", "show", f"v0.3.0-chapter-13:{relative}"], reference)
         assert (app / relative).read_text() == expected, relative
 
 

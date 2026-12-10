@@ -150,6 +150,6 @@ If you only needed to inspect the original first, you could move its assertion a
 
 ## Checkpoint
 
-Keep both passing tests. You’ve moved a submitted string in, borrowed it to read and edit, and moved it back out to save. The GitHub checkpoint has the same type and a shorter unit test. Use it to compare your implementation. [Browse chapter-04](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-04) · [Compare with chapter 03](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-03...chapter-04)
+Keep both passing tests. You’ve moved a submitted string in, borrowed it to read and edit, and moved it back out to save. The GitHub checkpoint has the same type and a shorter unit test. Use it to compare your implementation. [Browse chapter-04](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-04) · [Compare with chapter 03](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-03...v0.3.0-chapter-04)
 
 A contact name can be cleaned and saved. In Chapter 5 you’ll handle text that might be missing or invalid, using the deal stages from Chapter 3. [Continue to Chapter 5 · Errors, traits and async](/series/laravel-rust-for-php-developers/chapters/05-errors-traits-and-async/)

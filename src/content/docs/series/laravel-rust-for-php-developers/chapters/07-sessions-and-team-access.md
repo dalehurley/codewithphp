@@ -16,7 +16,7 @@ Start with the app you built in [Chapter 6](/series/laravel-rust-for-php-develop
 
 ## From Laravel PHP
 
-Think of the `auth` middleware that protects an ordinary Laravel PHP route. The signed-in user is available from the request, and an app check decides whether that user can access the resource. The Rust starter already registers a session guard for `User` in `src/app.rs`. On a protected route, the `Authenticated<User>` argument gives the handler that user. [Laravel PHP authentication](https://laravel.com/php/docs/12.x/authentication) · [Laravel Rust v0.1.3 authentication](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/authentication.md)
+Think of the `auth` middleware that protects an ordinary Laravel PHP route. The signed-in user is available from the request, and an app check decides whether that user can access the resource. The Rust starter already registers a session guard for `User` in `src/app.rs`. On a protected route, the `Authenticated<User>` argument gives the handler that user. [Laravel PHP authentication](https://laravel.com/php/docs/12.x/authentication) · [Laravel Rust v0.3.0 authentication](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/authentication.md)
 
 | Who opens `/crm` | What Harbour should do |
 | --- | --- |
@@ -166,7 +166,7 @@ fn configure(&self, config: inertia::Config) -> inertia::Config {
 }
 ```
 
-Sign-out ends the session and asks Inertia to clear its history key. Encryption lets Inertia prevent its saved pages from being restored after sign-out. The server still checks the session on each protected request. [Laravel Rust v0.1.3 Inertia guide](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/inertia.md#history-encryption)
+Sign-out ends the session and asks Inertia to clear its history key. Encryption lets Inertia prevent its saved pages from being restored after sign-out. The server still checks the session on each protected request. [Laravel Rust v0.3.0 Inertia guide](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/inertia.md#history-encryption)
 
 ### 4. Build the two Inertia pages
 
@@ -401,6 +401,6 @@ Ada is already signed in. The request reaches the dashboard, and `require_worksp
 
 ## Checkpoint
 
-Keep the four team-access tests and run `cargo test --locked`. Your app can identify a signed-in user, resolve their team and decide whether they can edit. The GitHub checkpoint shows the same application code with its original tests. [Browse chapter-07](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-07) · [Compare with chapter 06](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-06...chapter-07)
+Keep the four team-access tests and run `cargo test --locked`. Your app can identify a signed-in user, resolve their team and decide whether they can edit. The GitHub checkpoint shows the same application code with its original tests. [Browse chapter-07](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-07) · [Compare with chapter 06](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-06...v0.3.0-chapter-07)
 
 In Chapter 8 you’ll use those server checks to show a team’s contacts and protect the actual create, update and delete requests. [Continue to Chapter 8 · Contacts](/series/laravel-rust-for-php-developers/chapters/08-contacts/)

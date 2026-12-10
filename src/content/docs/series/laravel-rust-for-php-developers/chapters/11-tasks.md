@@ -16,7 +16,7 @@ Start in your [Chapter 10 app](/series/laravel-rust-for-php-developers/chapters/
 
 ## From Laravel PHP
 
-Think of a Laravel model with a date column for a due date and a nullable datetime column for completion. In Rust the types make that difference explicit. The browser can display the date string directly. Treating it as midnight in a time zone could show the previous day elsewhere. [Laravel Rust v0.1.3 time guide](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/time.md) · [HTML date input](https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date))
+Think of a Laravel model with a date column for a due date and a nullable datetime column for completion. In Rust the types make that difference explicit. The browser can display the date string directly. Treating it as midnight in a time zone could show the previous day elsewhere. [Laravel Rust v0.3.0 time guide](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/time.md) · [HTML date input](https://html.spec.whatwg.org/multipage/input.html#date-state-(type=date))
 
 | Field | Rust type | Meaning |
 | --- | --- | --- |
@@ -30,9 +30,9 @@ Think of a Laravel model with a date column for a due date and a nullable dateti
 Create `database/migrations/2026_12_02_050000_create_tasks.rs`.
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("tasks", |table| {
             table.id();
@@ -149,7 +149,7 @@ pub async fn store(Authenticated(user): Authenticated<User>, Params(id): Params<
 }
 ```
 
-The first query looks for the task inside the editor’s workspace. The update adds one more condition, `completed_at IS NULL`. If the task exists and is already complete, the update changes zero rows and the request still redirects successfully. Keeping that condition in the update also protects the first timestamp when two completion requests overlap. [Laravel Rust v0.1.3 query builder](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/queries.md)
+The first query looks for the task inside the editor’s workspace. The update adds one more condition, `completed_at IS NULL`. If the task exists and is already complete, the update changes zero rows and the request still redirects successfully. Keeping that condition in the update also protects the first timestamp when two completion requests overlap. [Laravel Rust v0.3.0 query builder](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/queries.md)
 
 In `src/http/handlers/mod.rs`, add `pub mod task_completions;` and `pub mod tasks;` above `pub mod welcome;`. Update the handlers import in `src/routes/web.rs`.
 
@@ -391,12 +391,12 @@ Use the first timestamp in the last assertion.
 assert_eq!(Task::find_or_fail(task.id).await?.completed_at, Some(first));
 ```
 
-At 04:00 UTC the task still exists, so the retry succeeds. Its completion column is already populated, so the conditional update leaves the 02:00 UTC value intact. The due date remains January 12. [Laravel Rust v0.1.3 test clock](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/testing.md#time-travel)
+At 04:00 UTC the task still exists, so the retry succeeds. Its completion column is already populated, so the conditional update leaves the 02:00 UTC value intact. The due date remains January 12. [Laravel Rust v0.3.0 test clock](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/testing.md#time-travel)
 
 </details>
 
 ## Checkpoint
 
-Keep the four task tests and run `cargo test --locked`. The team can now schedule workspace follow-ups by calendar day and safely repeat completion. The checkpoint has the same app code with its original test. [Browse chapter-11](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-11) · [Compare with chapter 10](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-10...chapter-11)
+Keep the four task tests and run `cargo test --locked`. The team can now schedule workspace follow-ups by calendar day and safely repeat completion. The checkpoint has the same app code with its original test. [Browse chapter-11](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-11) · [Compare with chapter 10](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-10...v0.3.0-chapter-11)
 
 In Chapter 12 you’ll serve the workspace’s contacts as a paginated JSON feed. [Continue to Chapter 12 · Serve a JSON contact feed](/series/laravel-rust-for-php-developers/chapters/12-json-over-http/)

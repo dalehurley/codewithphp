@@ -86,4 +86,4 @@ You’ve just checked a response by reading it. In Chapter 2 you’ll install th
 
 [Continue to Chapter 2 · Quick start](/series/laravel-rust-for-php-developers/chapters/02-quick-start/)
 
-[Chapter 1 reference on GitHub](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-01) · [Compare with Chapter 2](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-01...chapter-02)
+[Chapter 1 reference on GitHub](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-01) · [Compare with Chapter 2](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-01...v0.3.0-chapter-02)

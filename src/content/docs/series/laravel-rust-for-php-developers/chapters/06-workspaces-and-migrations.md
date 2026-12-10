@@ -18,7 +18,7 @@ Use the SQLite setup from Chapter 2 and run the commands from the directory cont
 
 ## From Laravel PHP
 
-You already know the shape from a Laravel PHP migration. Create a table, then use the schema builder to add a foreign key to the existing users table. `laravel migrate` plays the role of `php artisan migrate`. Laravel Rust compiles the migration functions into the app and runs them in filename order. A migration has one forward `migrate` function. Once it has run in a shared environment, make the next change in a new migration. [Laravel PHP migrations](https://laravel.com/php/docs/12.x/migrations) · [Laravel Rust v0.1.3 migrations](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/migrations.md)
+You already know the shape from a Laravel PHP migration. Create a table, then use the schema builder to add a foreign key to the existing users table. `laravel migrate` plays the role of `php artisan migrate`. Laravel Rust compiles the migration functions into the app and runs them in filename order. The starter already declares them at module level in `src/app.rs` with `laravel::db::migrations!(fn migrations = "database/migrations");`. A migration has one forward `migrate` function. Once it has run in a shared environment, make the next change in a new migration. [Laravel PHP migrations](https://laravel.com/php/docs/12.x/migrations) · [Laravel Rust v0.3.0 migrations](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/migrations.md)
 
 | Column | Rule in Harbour |
 | --- | --- |
@@ -53,9 +53,9 @@ This is a fictional account for the database check. Record the ID in the output 
 Create `database/migrations/2026_12_02_010000_create_workspaces.rs`.
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("workspaces", |table| {
             table.id();
@@ -73,9 +73,9 @@ The transaction and `.await` are the Rust parts of a familiar schema change. The
 Create `database/migrations/2026_12_02_010001_add_workspace_to_users.rs`. Its filename places it after the table it references.
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .alter("users", |table| {
             table.foreign_id("workspace_id").nullable().constrained().null_on_delete();
@@ -119,7 +119,7 @@ pub workspace_id: Option<i64>,
 pub can_edit: bool,
 ```
 
-`Option<i64>` lets Rust represent the database’s `NULL` as `None`. `#[default]` lets a create call omit `can_edit` and use the database’s false default. [Laravel Rust v0.1.3 models](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/models.md)
+`Option<i64>` lets Rust represent the database’s `NULL` as `None`. `#[default]` lets a create call omit `can_edit` and use the database’s false default. [Laravel Rust v0.3.0 models](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/models.md)
 
 ## Verify it
 
@@ -221,6 +221,6 @@ The model sends a delete to SQLite. The foreign key’s `ON DELETE SET NULL` act
 
 ## Checkpoint
 
-Keep the three workspace tests and run `cargo test --locked`. You’ve checked an upgrade against an existing account and tested what the database will allow after the upgrade. The GitHub checkpoint has the same migrations and models with the original, smaller test. [Browse chapter-06](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-06) · [Compare with chapter 05](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-05...chapter-06)
+Keep the three workspace tests and run `cargo test --locked`. You’ve checked an upgrade against an existing account and tested what the database will allow after the upgrade. The GitHub checkpoint has the same migrations and models with the original, smaller test. [Browse chapter-06](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-06) · [Compare with chapter 05](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-05...v0.3.0-chapter-06)
 
 Next, you’ll connect these fields to the signed-in user so the app can decide whose records to show and who can edit them. [Continue to Chapter 7 · Sessions and team access](/series/laravel-rust-for-php-developers/chapters/07-sessions-and-team-access/)

@@ -16,7 +16,7 @@ Start in your [Chapter 7 app](/series/laravel-rust-for-php-developers/chapters/0
 
 ## From Laravel PHP
 
-Think of a Laravel PHP controller that accepts a Form Request and reads records through a team-scoped Eloquent query. Here `Valid<ContactInput>` gives the handler the validated name and email. The signed-in user supplies the workspace and the edit permission. The query uses both the workspace and the contact ID when it looks up a record to change. [Laravel PHP validation](https://laravel.com/php/docs/12.x/validation) · [Laravel Rust v0.1.3 validation](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/validation.md)
+Think of a Laravel PHP controller that accepts a Form Request and reads records through a team-scoped Eloquent query. Here `Valid<ContactInput>` gives the handler the validated name and email. The signed-in user supplies the workspace and the edit permission. The query uses both the workspace and the contact ID when it looks up a record to change. [Laravel PHP validation](https://laravel.com/php/docs/12.x/validation) · [Laravel Rust v0.3.0 validation](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/validation.md)
 
 | Request | Expected result |
 | --- | --- |
@@ -32,9 +32,9 @@ Think of a Laravel PHP controller that accepts a Form Request and reads records 
 Create `database/migrations/2026_12_02_020000_create_contacts.rs`.
 
 ```rust
-use laravel::db::AnyTransaction;
+use laravel::db::Transaction;
 
-pub async fn migrate(tx: &mut AnyTransaction<'_>) -> laravel::Result<()> {
+pub async fn migrate(tx: &mut Transaction<'_>) -> laravel::Result<()> {
     tx.schema()
         .create("contacts", |table| {
             table.id();
@@ -83,7 +83,7 @@ mod contact;
 pub use contact::Contact;
 ```
 
-`in_workspace` searches for both the contact ID and the matching workspace. That gives the same 404 for a missing contact and a contact outside the current team. [Laravel Rust v0.1.3 query builder](https://github.com/laravel/rust-framework/blob/v0.1.3/docs/queries.md)
+`in_workspace` searches for both the contact ID and the matching workspace. That gives the same 404 for a missing contact and a contact outside the current team. [Laravel Rust v0.3.0 query builder](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/queries.md)
 
 ### 2. Validate input and write the handlers
 
@@ -489,6 +489,6 @@ The form supplies Ada’s name and email. The server authorizes the editor and s
 
 ## Checkpoint
 
-Keep the four tests and run `cargo test --locked`. You now have contact forms and a workspace-scoped read and write path. The checkpoint shows the same app code with its original tests. [Browse chapter-08](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-08) · [Compare with chapter 07](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-07...chapter-08)
+Keep the four tests and run `cargo test --locked`. You now have contact forms and a workspace-scoped read and write path. The checkpoint shows the same app code with its original tests. [Browse chapter-08](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-08) · [Compare with chapter 07](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-07...v0.3.0-chapter-08)
 
 In Chapter 9 you’ll let an editor assign a contact to a company within the same workspace. [Continue to Chapter 9 · Companies](/series/laravel-rust-for-php-developers/chapters/09-companies/)

@@ -6,6 +6,7 @@ import runpy
 import sqlite3
 import textwrap
 import tempfile
+from contextlib import closing
 from pathlib import Path
 
 
@@ -22,7 +23,8 @@ EXERCISE = "retiring_a_workspace_preserves_the_user"
 
 def rows(app, query):
     path = app / "storage/app/workspace-rehearsal.sqlite"
-    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(f"file:{path}?mode=rw", uri=True)) as db:
+        db.execute("PRAGMA query_only = ON")
         return db.execute(query).fetchall()
 
 
@@ -54,7 +56,7 @@ def check_upgrade(app, lesson, reference):
     previous = "    pub email: String,\n"
     user.write_text(replace_once(user.read_text(), previous, previous + textwrap.indent(fields, "    ")))
     for relative in (*replacements, "src/models/mod.rs", "src/models/user.rs"):
-        expected = run(["git", "show", f"chapter-06:{relative}"], reference)
+        expected = run(["git", "show", f"v0.3.0-chapter-06:{relative}"], reference)
         assert (app / relative).read_text() == expected, relative
 
     output = run(["bash", "-ec", verify], app)

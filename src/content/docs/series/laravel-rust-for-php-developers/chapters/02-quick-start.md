@@ -36,7 +36,7 @@ curl -fsSL https://laravel.com/install.sh | sh
 laravel --version
 ```
 
-Look for output starting with `Laravel CLI`. If you see `Laravel Installer`, your shell found the older Herd or Composer command first. Run `export PATH="$HOME/.laravel/bin:$PATH"` in your terminal and check the version again. [Laravel CLI installation and PATH setup](https://laravel.com/rust/docs#installing-the-laravel-cli)
+Look for output starting with `Laravel CLI`. This edition was checked with `Laravel CLI 0.5.2` and the v0.3.0 Rust starter. If you see `Laravel Installer`, your shell found the older Herd or Composer command first. Run `export PATH="$HOME/.laravel/bin:$PATH"` in your terminal and check the version again. [Laravel CLI 0.5.2 release](https://github.com/laravel/cli-releases/releases/tag/v0.5.2) · [Laravel CLI installation and PATH setup](https://laravel.com/rust/docs#installing-the-laravel-cli)
 
 ### 2. Generate your own app
 
@@ -54,7 +54,7 @@ You now have a Laravel Rust app with React, Inertia and TypeScript. The CLI crea
 The generated app defaults to PostgreSQL. We’ll use a local SQLite file so everyone can follow the same exercises with one database. In `Cargo.toml`, find the `laravel-rust` entry under `[dependencies]` and set the framework version and database feature.
 
 ```toml
-laravel-rust = { version = "=0.1.3", features = ["database-sqlite"] }
+laravel-rust = { version = "=0.3.0", features = ["database-sqlite"] }
 ```
 
 Create `rust-toolchain.toml` next to `Cargo.toml` to select the Rust toolchain used in the course. Run `rustc --version` in the project and check for `rustc 1.99.0`. Rustup may download it the first time.
@@ -110,7 +110,7 @@ curl -fsS -o /dev/null -w 'Health HTTP %{http_code}\n' http://127.0.0.1:8000/up
 curl -fsS -w '\n' http://127.0.0.1:8000/api/version
 ```
 
-Expect `Health HTTP 200` and `{"laravel":"0.1.3"}`. If a check fails, fix it while you still have the generated route to test.
+Expect `Health HTTP 200` and `{"laravel":"0.3.0"}`. If a check fails, fix it while you still have the generated route to test.
 
 ### 4. Write your status route
 
@@ -133,7 +133,7 @@ async fn status() -> Json<CrmStatus> {
 
 Inside the existing `routes` function, add `route.get("/crm-status", status);` above the version route. The app mounts this group under `/api`, so the full URL ends in `/api/crm-status`.
 
-`CrmStatus` describes the response data. The derive tells Serde how to serialise it, and `Json` turns it into an HTTP response. The `&'static str` field can hold a literal such as `"Harbour CRM"`. You’ll work with owned text when you get to contact names. [Pinned routing guide](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/routing.md)
+`CrmStatus` describes the response data. The derive tells Serde how to serialise it, and `Json` turns it into an HTTP response. The `&'static str` field can hold a literal such as `"Harbour CRM"`. You’ll work with owned text when you get to contact names. [Pinned routing guide](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/routing.md)
 
 ## Verify it
 
@@ -197,4 +197,4 @@ You have your own app, a route you wrote and two passing HTTP tests. Keep workin
 
 [Continue to Chapter 3 · Rust types and Cargo](/series/laravel-rust-for-php-developers/chapters/03-rust-types-and-cargo/)
 
-[Browse chapter-02 on GitHub](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-02) · [Compare chapter-01 with chapter-02](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-01...chapter-02)
+[Browse chapter-02 on GitHub](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-02) · [Compare chapter-01 with chapter-02](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-01...v0.3.0-chapter-02)

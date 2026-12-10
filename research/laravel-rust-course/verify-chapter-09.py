@@ -6,6 +6,7 @@ import runpy
 import sqlite3
 import tempfile
 import textwrap
+from contextlib import closing
 from pathlib import Path
 
 
@@ -31,7 +32,8 @@ def check_upgrade(app, lesson, reference):
     run(["bash", "-ec", seed], app)
     path = app / "storage/app/database.sqlite"
     selection = "FROM contacts WHERE email = ?"
-    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(f"file:{path}?mode=rw", uri=True)) as db:
+        db.execute("PRAGMA query_only = ON")
         before = db.execute("SELECT id, workspace_id, name, email " + selection, (EMAIL,)).fetchall()
         assert len(before) == 1
         assert "company_id" not in [row[1] for row in db.execute("PRAGMA table_info(contacts)")]
@@ -65,13 +67,14 @@ def check_upgrade(app, lesson, reference):
     dashboard.write_text(replace_once(dashboard.read_text(), anchor, textwrap.indent(dashboard_link, "            ") + anchor))
     for relative in (*files, "src/models/mod.rs", "src/models/contact.rs", "src/http/handlers/mod.rs",
                      "src/routes/web.rs", "resources/js/pages/Crm/Dashboard.tsx"):
-        original = run(["git", "show", f"chapter-09:{relative}"], reference)
+        original = run(["git", "show", f"v0.3.0-chapter-09:{relative}"], reference)
         assert (app / relative).read_text() == original, relative
 
     upgrade, _ = blocks(section(lesson, "Verify it"), "bash")
     output = run(["bash", "-ec", upgrade], app)
     assert EMAIL in output and "NULL" in output, output
-    with sqlite3.connect(f"file:{path}?mode=ro", uri=True) as db:
+    with closing(sqlite3.connect(f"file:{path}?mode=rw", uri=True)) as db:
+        db.execute("PRAGMA query_only = ON")
         after = db.execute("SELECT id, workspace_id, name, email, company_id " + selection, (EMAIL,)).fetchall()
     assert after == [(*before[0], None)], after
     print("Ada's ID, workspace, name and email survived the migration; company_id is NULL.")

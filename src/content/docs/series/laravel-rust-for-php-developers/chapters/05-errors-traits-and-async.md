@@ -92,7 +92,7 @@ Add this line inside `routes` and keep the existing registrations. The app alrea
 route.get("/deal-stages/{stage}", stage);
 ```
 
-Follow a request for `/api/deal-stages/ready`. `Params` gives the handler the string `"ready"`. The parser returns its own error. `map_err` turns it into the 404 this lookup needs, and `?` returns it before the JSON line. Another caller, such as an importer, can use the parser and make its own decision. [Laravel Rust v0.1.3 routing guide](https://github.com/laravel/framework-rust/blob/v0.1.3/docs/routing.md)
+Follow a request for `/api/deal-stages/ready`. `Params` gives the handler the string `"ready"`. The parser returns its own error. `map_err` turns it into the 404 this lookup needs, and `?` returns it before the JSON line. Another caller, such as an importer, can use the parser and make its own decision. [Laravel Rust v0.3.0 routing guide](https://github.com/laravel/rust-framework/blob/v0.3.0/docs/routing.md)
 
 Laravel Rust expects this handler to be async. Calling an `async fn` gives the framework a future describing the work. This handler does only a quick parse. When later chapters use `.await` on a database query, a pending query lets the runtime do other work before resuming the handler. [The Rust Book on futures and await](https://doc.rust-lang.org/book/ch17-01-futures-and-syntax.html)
 
@@ -195,6 +195,6 @@ let cell = cell.map(str::trim).filter(|text| !text.is_empty());
 
 ## Checkpoint
 
-Keep the passing tests and run `cargo test --locked`. You’ve turned request text into a typed value, chosen an HTTP response for a failed lookup and reused the parser for a different caller. The GitHub checkpoint shows the same rule in `optional_stage` written with `map` and `transpose`, plus its original tests. [Browse chapter-05](https://github.com/dalehurley/laravel-rust-crm/tree/chapter-05) · [Compare with chapter 04](https://github.com/dalehurley/laravel-rust-crm/compare/chapter-04...chapter-05)
+Keep the passing tests and run `cargo test --locked`. You’ve turned request text into a typed value, chosen an HTTP response for a failed lookup and reused the parser for a different caller. The GitHub checkpoint shows the same rule in `optional_stage` written with `map` and `transpose`, plus its original tests. [Browse chapter-05](https://github.com/dalehurley/laravel-rust-crm/tree/v0.3.0-chapter-05) · [Compare with chapter 04](https://github.com/dalehurley/laravel-rust-crm/compare/v0.3.0-chapter-04...v0.3.0-chapter-05)
 
 The next chapter takes `.await` to the database. You’ll give Harbour its first workspaces and store which users can edit them. [Continue to Chapter 6 · Workspaces and migrations](/series/laravel-rust-for-php-developers/chapters/06-workspaces-and-migrations/)
