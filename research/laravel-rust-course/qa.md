@@ -20,7 +20,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 10 | A $125 renewal moves through three columns | Connects an Eloquent enum cast to the Rust enum, SQLite text and React props | Eight implementation files match the checkpoint, and the enum now has the same persisted representation | Pipeline tests check saved cents, stage validation, amount bounds and viewer access | Moves North’s deal and checks that South’s original stage survives the rejected request | Chapter 11 adds tasks for follow-up work |
 | 11 | Two renewal follow-ups introduce due dates and completion times | Models due dates as calendar days and completion as an optional instant | Nine implementation files match chapter-11 | Tests cover order, invalid dates, workspace access and repeat completion | Moves the test clock from 02:00 to 04:00 UTC and checks that the first completion survives | Chapter 12 serves a scoped JSON feed |
 | 12 | Returns to the Chapter 1 comparison and asks whose rows the feed counts | Maps an Eloquent API Resource to a typed contact summary | Six implementation files match chapter-12 | Tests cover the four fields, guest responses and sorted pagination | Checks all 21 North IDs and the same workspace total across both pages | Chapter 13 uses the workspace boundary for an export |
-| 13 | Editor queues a real export and sees the completed snapshot | Compiled job discovery and independent worker explained | One workspace snapshot, a bounded query and private download | Fake, direct job tests and real SQLite worker. Browser downloaded the completed export | Large dataset answer describes chunking and private storage | Queue and worker lab in chapter-13 |
+| 13 | An editor queues a file and a workspace member downloads the latest completed result | Maps PHP dispatch to compiled Rust jobs, a stored workspace ID and a separate worker | Eleven implementation files match chapter-13 | Tests check replacement, private download headers and the 500/501 boundary | Queues with Ada, adds Zoe while the worker is off, then checks both contacts in the downloaded file | Chapter 14 uses the export in the local cutover rehearsal |
 | 14 | Local release and cutover rehearsal resolve chapter 01 | Compiled target, asset and process requirements stated | Initial release, fixture reconciliation and PHP fallback ordered | Release health was 200. Actual worker output matched both PHP fixture contacts. Changed fixture returned exit 1 | Forward migration answer protects existing readers during rollback | Release exercise in chapter-14 and a link back to start |
 
 ## Introduction review
@@ -39,7 +39,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 10 | Follows a renewal from Prospect through Qualified to Won using the enum from Chapter 3. |
 | 11 | Opens with a renewal quote and a call due on different calendar days. |
 | 12 | Revisits the Chapter 1 contact feed and introduces workspace-specific pagination. |
-| 13 | Connects a paginated feed to the reason for a background file export. |
+| 13 | Leads from the paginated feed to a file and asks which contacts the worker will read. |
 | 14 | Starts with the completed app and sets up the local cutover rehearsal. |
 
 ## Chapter 2 follow-along check
@@ -408,6 +408,41 @@ With the course Rust toolchain, Laravel CLI, `sqlite3`, Node, Chrome and the sit
 
 ```bash
 python3 research/laravel-rust-course/verify-chapter-12.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 13 before-and-after check
+
+The baseline is the previous lesson at site commit `77516fa` and the two original export tests at CRM checkpoint `chapter-13` (`6e16302`). The replay starts in a copy of the Laravel CLI-generated Chapter 2 app and applies the printed examples through Chapter 13 with Laravel Rust v0.1.3, Rust 1.99.0 and SQLite.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust and TSX blocks in Build it and Verify it | 0 | 14 covering the migration, model, job, handlers, page controls and tests |
+| Focused export tests | 2 | 3, covering dispatch, fresh contents, download headers and the 500/501 boundary |
+| Deliberately seeded export faults caught | 1 of 5 | 5 of 5 |
+| Learner exercise | A written question about exporting 100,000 contacts | Queue with one contact, save another, run the SQLite worker and inspect the downloaded file |
+
+Both suites passed on the reference implementation. Each trial changed one rule in the temporary app, ran the original and revised suites separately, then restored the source.
+
+| Seeded fault | Original tests | Revised tests |
+| --- | --- | --- |
+| The job includes a second workspace’s contact | Caught | Caught |
+| A second export keeps stale file contents | Missed | Caught |
+| The download omits `no-store` | Missed | Caught |
+| A valid 500-contact export is rejected | Missed | Caught |
+| A 501-contact export is silently truncated | Missed | Caught |
+
+The 11 implementation files assembled in the walkthrough matched the Chapter 13 reference. At 500 contacts the job saved a complete file. The 501st contact made the job return an error, and the prior file and its generation time survived. The full Cargo suite passed 38 tests.
+
+In Chromium, SQLite held one pending job while the first download returned `404`. The browser added Zoe before the worker started. The worker drained the queue and the browser downloaded `contacts.json` containing Ada and Zoe in ID order, with the four expected fields.
+
+The site build and link checks passed. Chromium at 390px and 1280px found all seven lesson sections, the five exercise steps, the answer disclosure and the Chapter 14 link. The Pages readback preserved all 17 code blocks and both adjacent chapter links. These checks measure reproducibility and regression coverage. Reader comprehension would require a learner study.
+
+With the course Rust toolchain, Laravel CLI, `sqlite3`, Node, Chrome and the site’s Playwright dependency installed, replay the checks from the site checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-13.py \
   --project /path/to/your/chapter-2/laravel-rust-crm \
   --reference /path/to/reference/laravel-rust-crm
 ```
