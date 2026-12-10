@@ -19,7 +19,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 09 | Starts with Ada’s existing contact and adds an optional company | Maps a nullable Eloquent foreign key to Option and shows what workspace permission adds | Twelve implementation files match the revised chapter-09 tag | Checks the upgraded row, both company lists, persisted assignment and clearing, and contacts left after company deletion | Reproduces a rejected South assignment and checks Ada’s original North company | Chapter 10 uses the same workspace rules for the deals pipeline |
 | 10 | A $125 renewal moves through three columns | Connects an Eloquent enum cast to the Rust enum, SQLite text and React props | Eight implementation files match the checkpoint, and the enum now has the same persisted representation | Pipeline tests check saved cents, stage validation, amount bounds and viewer access | Moves North’s deal and checks that South’s original stage survives the rejected request | Chapter 11 adds tasks for follow-up work |
 | 11 | Two renewal follow-ups introduce due dates and completion times | Models due dates as calendar days and completion as an optional instant | Nine implementation files match chapter-11 | Tests cover order, invalid dates, workspace access and repeat completion | Moves the test clock from 02:00 to 04:00 UTC and checks that the first completion survives | Chapter 12 serves a scoped JSON feed |
-| 12 | Feed reuses the CRM session | Summary DTO has a distinct response purpose | Scoped, sorted pagination and explicit fields in current implementation | Feature test covers guest 401, output shape and isolation. Browser feed showed both fixture rows | Stateless guard extension needs a separate credential design | Feed in chapter-12 |
+| 12 | Returns to the Chapter 1 comparison and asks whose rows the feed counts | Maps an Eloquent API Resource to a typed contact summary | Six implementation files match chapter-12 | Tests cover the four fields, guest responses and sorted pagination | Checks all 21 North IDs and the same workspace total across both pages | Chapter 13 uses the workspace boundary for an export |
 | 13 | Editor queues a real export and sees the completed snapshot | Compiled job discovery and independent worker explained | One workspace snapshot, a bounded query and private download | Fake, direct job tests and real SQLite worker. Browser downloaded the completed export | Large dataset answer describes chunking and private storage | Queue and worker lab in chapter-13 |
 | 14 | Local release and cutover rehearsal resolve chapter 01 | Compiled target, asset and process requirements stated | Initial release, fixture reconciliation and PHP fallback ordered | Release health was 200. Actual worker output matched both PHP fixture contacts. Changed fixture returned exit 1 | Forward migration answer protects existing readers during rollback | Release exercise in chapter-14 and a link back to start |
 
@@ -38,7 +38,7 @@ Each chapter opening was reviewed against the previous lesson and its own outcom
 | 09 | Opens with Ada’s existing contact and the need to assign or clear her company. |
 | 10 | Follows a renewal from Prospect through Qualified to Won using the enum from Chapter 3. |
 | 11 | Opens with a renewal quote and a call due on different calendar days. |
-| 12 | Connects the Contacts page to a predictable JSON response and Chapter 1. |
+| 12 | Revisits the Chapter 1 contact feed and introduces workspace-specific pagination. |
 | 13 | Connects a paginated feed to the reason for a background file export. |
 | 14 | Starts with the completed app and sets up the local cutover rehearsal. |
 
@@ -372,6 +372,42 @@ With the course Rust toolchain, Laravel CLI, `sqlite3`, Node, Chrome and the sit
 
 ```bash
 python3 research/laravel-rust-course/verify-chapter-11.py \
+  --project /path/to/your/chapter-2/laravel-rust-crm \
+  --reference /path/to/reference/laravel-rust-crm
+```
+
+## Chapter 12 before-and-after check
+
+The baseline is the previous draft at site commit `06dbe2f` and the original contact-feed test at CRM checkpoint `chapter-12` (`0f714a1`). I replayed the examples from the CLI-generated Chapter 2 app through Chapter 12 with Rust 1.99.0, Laravel Rust v0.1.3 and SQLite.
+
+| Measure | Before | After |
+| --- | --- | --- |
+| Rust and TSX blocks in Build it and Verify it | One partial query | Seven blocks covering the summary, handler, route, link and tests |
+| Contact-feed tests | One test using a single page | Three tests for guest responses, the exact four fields and the two-page boundary |
+| Deliberately seeded feed faults caught | 1 of 6 | 6 of 6 |
+| Learner exercise | A written question about a stateless client | Check the same workspace total and exact IDs on page one and page two |
+
+Both suites passed on the reference implementation. Each trial changed one rule in an isolated app, ran the suites separately and restored the code.
+
+| Seeded fault | Original test | Revised tests |
+| --- | --- | --- |
+| Names sort in reverse | Caught | Caught |
+| Page size grows from 20 to 25 | Missed | Caught |
+| Page two repeats page one | Missed | Caught |
+| The response overstates the total | Missed | Caught |
+| Contacts with the same name use reverse ID order | Missed | Caught |
+| The response drops saved company IDs | Missed | Caught |
+
+The exercise’s expectation of 22 failed with an actual total of 21. Changing it to 21 passed on both pages. The exact ID lists also passed, including the two Zoes split across the page boundary. The site build and link checks passed. Chromium checks at 390px and 1280px verified the lesson’s pagination table, worked answer and Chapter 13 link.
+
+All 35 Cargo tests passed with the reference code restored. TypeScript and the frontend build passed. In Chromium, a signed-in viewer opened the JSON link and followed the next-page URL. The pages returned 20 and one distinct North rows, respectively, with a total of 21 on both. Sam appeared on neither page. A fresh guest JSON request returned 401.
+
+The measurements cover reproducibility and test coverage. Measuring reader comprehension would require a learner study.
+
+With the course Rust toolchain, Laravel CLI, `sqlite3`, Node, Chrome and the site's Playwright dependency installed, replay the checks from the site checkout.
+
+```bash
+python3 research/laravel-rust-course/verify-chapter-12.py \
   --project /path/to/your/chapter-2/laravel-rust-crm \
   --reference /path/to/reference/laravel-rust-crm
 ```
